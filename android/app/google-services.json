@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "681495160594",
+    "project_id": "smart-commute-c7b83",
+    "storage_bucket": "smart-commute-c7b83.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:681495160594:android:004d7713f6170e105275cb",
+        "android_client_info": {
+          "package_name": "com.example.smart_commute"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCiHvUO2nn3koGUl14SyABcMUJZF4nCBOw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

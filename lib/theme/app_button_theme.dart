@@ -10,7 +10,7 @@ class AppButtonTheme {
         minimumSize: const Size(double.infinity, 50),
         elevation: 3,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
         ),
       ),
     );

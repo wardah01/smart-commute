@@ -4,7 +4,7 @@ import 'app_colors.dart';
 class AppAppBarTheme {
   static AppBarTheme get light {
     return const AppBarTheme(
-      color: AppColors.primary,
+      backgroundColor: AppColors.primary,
       elevation: 0,
       iconTheme: IconThemeData(color: AppColors.textLight),
       titleTextStyle: TextStyle(

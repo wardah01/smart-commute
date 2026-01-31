@@ -3,9 +3,8 @@ import 'app_colors.dart';
 
 class AppColorScheme {
   static const ColorScheme light = ColorScheme.light(
-    primary: AppColors.primary,
+    primary: Color.fromARGB(255, 92, 164, 156),
     secondary: AppColors.accent,
-    background: AppColors.backgroundLight,
     surface: AppColors.textLight,
   );
 }
