@@ -1,24 +1,20 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
-import 'app_colors.dart';
 
 class AppTextTheme {
-  static TextTheme get light {
-    final base = GoogleFonts.roboto(color: AppColors.textDark, fontSize: 16);
-
-    return TextTheme(
-      titleLarge: base.copyWith(
-        fontSize: 24,
-        fontWeight: FontWeight.bold,
-      ),
-      bodyMedium: base,
-      bodySmall: base.copyWith(
-        fontSize: 14,
-        color: const Color(0xFF757575),
-      ),
-      labelLarge: base.copyWith(
-        fontWeight: FontWeight.bold,
-      ),
-    );
-  }
+  static TextTheme dark = const TextTheme(
+    titleLarge: TextStyle(
+      color: Colors.white,
+      fontWeight: FontWeight.w600,
+      fontSize: 20,
+    ),
+    bodyLarge: TextStyle(
+      color: Colors.white70,
+      fontSize: 16,
+    ),
+    bodyMedium: TextStyle(
+      color: Colors.white60,
+      fontSize: 14,
+    ),
+  );
 }
+
