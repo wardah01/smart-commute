@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:smart_commute/screens/home_screen.dart';
 import 'package:smart_commute/screens/signup_screen.dart';
+import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 import 'package:smart_commute/utils/validators.dart';
 import 'package:smart_commute/widgets/custom_button.dart';
@@ -19,18 +21,27 @@ class _LoginScreenState extends State<LoginScreen> {
 
   bool _isObscure = true;
 
-  void _handleLogin() {
+  void _handleLogin() async {
     if (_formKey.currentState!.validate()) {
       final email = _emailController.text.trim();
       final password = _passwordController.text.trim();
 
-      print("Logic passed! Now calling AuthService to login $email");
+      try {
+        final user = await AuthService().signIn(email, password);
+        if (user != null) {
+          print("Login Successful for: ${user.email}");
 
-      // This is where you will eventually call:
-      // AuthService().login(email, password);
-    } else {
-      print("Login failed: UI showing red error messages");
+          Navigator.pushReplacementNamed(context, HomeScreen.id);
+        }
+      } catch (e) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     }
+    // else {
+    //   print("Login failed: UI showing red error messages");
+    // }s
   }
 
   @override
@@ -40,6 +51,7 @@ class _LoginScreenState extends State<LoginScreen> {
         child: Padding(
           padding: const EdgeInsets.all(24.0),
           child: Form(
+            key: _formKey,
             child: Column(
               children: [
                 const SizedBox(height: 100),

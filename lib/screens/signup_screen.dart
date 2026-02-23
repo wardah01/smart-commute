@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:smart_commute/screens/home_screen.dart';
 import 'package:smart_commute/screens/login_screen.dart';
+import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 import 'package:smart_commute/utils/validators.dart';
 import 'package:smart_commute/widgets/custom_button.dart';
@@ -19,20 +21,58 @@ class _SignupScreenState extends State<SignupScreen> {
   final _firstnameController = TextEditingController();
   final _lastnameController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _professionController = TextEditingController();
+
 
   bool _isObscure = true;
-  void _handleSignup() {
+  bool _isOtherSelected = false;
+  String? _selectedProfession;
+  String? _selectedGender; 
+
+
+
+  final List<String> Professions = [
+    'Business / Entrepreneur',
+    'Corporate / Office Staff',
+    'Creative / Freelancer',
+    'Doctor / Healthcare',
+    'Driver / Logistics',
+    'Engineer / Architect',
+    'Law / Legal',
+    'Other',
+    'Software / IT',
+    'Student',
+    'Teacher / Educator',
+    'Technician / Skilled Trade',
+  ];
+
+
+  void _handleSignup() async {
     if (_formKey.currentState!.validate()) {
-      final firstname = _firstnameController.text.trim();
-      final lastname = _lastnameController.text.trim();
-      final phone = _phoneController.text.trim();
-      final email = _emailController.text.trim();
-      final password = _passwordController.text.trim();
+      try {
+        // If 'Other' is selected, take text from controller.
+        // Otherwise, take the dropdown value.
+        final String finalProfession = _isOtherSelected
+            ? _professionController.text.trim()
+            : (_selectedProfession ?? '');
 
-      print("Creating account for $firstname $lastname with phone $phone");
+        final user = await AuthService().signUp(
+          _firstnameController.text.trim(),
+          _lastnameController.text.trim(),
+          _emailController.text.trim(),
+          _passwordController.text.trim(),
+          _phoneController.text.trim(),
+          finalProfession, // Pass the final string here
+        );
 
-      // This is where you will eventually call:
-      // AuthService().register(email, password, name, phone);
+        if (user != null && mounted) {
+          Navigator.pushReplacementNamed(context, HomeScreen.id);
+        }
+      } catch (e) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text("Error: ${e.toString()}")));
+      }
     }
   }
 
@@ -98,8 +138,42 @@ class _SignupScreenState extends State<SignupScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _phoneController,
+                  validator: Validators.validatePhone,
                   decoration: InputDecoration(hintText: 'Phone'),
                 ),
+
+                const SizedBox(height: 16),
+
+
+                DropdownButtonFormField<String>(
+                  value: _selectedProfession,
+                  decoration: const InputDecoration(hintText: 'Profession'),
+                  items: Professions.map((String val) {
+                    return DropdownMenuItem(value: val, child: Text(val));
+                  }).toList(),
+                  onChanged: (val) {
+                    setState(() {
+                      _selectedProfession = val;
+                      _isOtherSelected = (val == 'Other');
+                    });
+                  },
+                  validator: (val) =>
+                      val == null ? 'Please select a profession' : null,
+                ),
+
+                
+                if (_isOtherSelected) ...[
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _professionController,
+                    decoration: const InputDecoration(
+                      hintText: 'Specify your profession',
+                    ),
+                    validator: (val) =>
+                        (val == null || val.isEmpty) ? 'Cannot be empty' : null,
+                  ),
+                ],
+
                 const SizedBox(height: 32),
                 CustomButton(
                   text: 'Signup',

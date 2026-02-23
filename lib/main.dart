@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:smart_commute/screens/signup_screen.dart';
@@ -39,20 +40,30 @@ class MyApp extends StatelessWidget {
 }
 
 class AuthWrapper extends StatelessWidget {
-  static const String id='auth_wrapper';
+  static const String id = 'auth_wrapper';
   const AuthWrapper({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder(
+    return StreamBuilder<User?>(
       stream: AuthService().authStateChanges,
       builder: (context, snapshot) {
+
+        if (snapshot.hasError) {
+          return Scaffold(
+            body: Center(
+              child: Text("Firebase Connection Error: ${snapshot.error}"),
+            ),
+          );
+        }
+
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
+    
         if (snapshot.hasData) {
           return const HomeScreen();
         }
