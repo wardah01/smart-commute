@@ -21,7 +21,7 @@ class AuthService {
   }
 
   
-  Future<User?> signUp(String firstName, String lastName, String email, String password, String phone, String profession) async {
+  Future<User?> signUp(String firstName, String lastName, String email, String password, String phone, String profession, String? gender) async {
     try {
       UserCredential result = await _auth.createUserWithEmailAndPassword(
         email: email, 
@@ -37,6 +37,7 @@ class AuthService {
           email: email,
           phoneNumber: phone,
           profession: profession,
+          gender: gender ?? '',
         );
 
         await _db.collection('users').doc(user.uid).set(newUser.toMap());

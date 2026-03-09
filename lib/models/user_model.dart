@@ -6,6 +6,7 @@ class UserModel {
   final String phoneNumber;
   final String? licensePlate; 
   final String profession;
+  final String gender;
 
   UserModel({
     required this.uid,
@@ -15,6 +16,7 @@ class UserModel {
     required this.phoneNumber,
     this.licensePlate,
     required this.profession,
+    required this.gender,
   });
 
   //Object to map
@@ -27,6 +29,7 @@ class UserModel {
       'phoneNumber': phoneNumber,
       'licensePlate': licensePlate,
       'profession' : profession,
+      'gender': gender,
     };
   }
 
@@ -40,6 +43,7 @@ class UserModel {
       phoneNumber: map['phoneNumber'] ?? '',
       licensePlate: map['licensePlate'], // Can stay null
       profession: map['profession']?? '',
+      gender:  map['gender'] ?? '',
     );
   }
 }

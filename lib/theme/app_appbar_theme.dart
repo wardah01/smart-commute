@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 class AppAppBarTheme {
   static AppBarTheme dark = const AppBarTheme(
     backgroundColor: Colors.black,
-    elevation: 0,
+    elevation: 1,
     iconTheme: IconThemeData(color: Colors.white),
     titleTextStyle: TextStyle(
       color: Colors.white,
-      fontSize: 18,
+      fontSize: 25,
       fontWeight: FontWeight.w600,
     ),
   );
