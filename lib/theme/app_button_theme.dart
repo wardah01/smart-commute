@@ -2,17 +2,19 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 class AppButtonTheme {
-  static ElevatedButtonThemeData get light {
-    return ElevatedButtonThemeData(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: AppColors.accent,
-        foregroundColor: AppColors.textDark,
-        minimumSize: const Size(double.infinity, 50),
-        elevation: 3,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+  static ElevatedButtonThemeData dark = ElevatedButtonThemeData(
+    style: ElevatedButton.styleFrom(
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.black,
+      minimumSize: const Size(double.infinity, 52),
+      textStyle: const TextStyle(
+        fontSize: 18, 
+        fontWeight: FontWeight.bold,
       ),
-    );
-  }
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(30),
+      ),
+    ),
+  );
 }
+

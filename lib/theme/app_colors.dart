@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
 class AppColors {
-  static const Color primary = Color(0xFF00796B); // Dark Teal
-  static const Color accent = Color(0xFFFFC107); // Bright Amber
+  // 🌑 Dark theme base
+  static const Color backgroundDark = Color(0xFF0B0B0B);
+  static const Color surfaceDark = Color.fromARGB(255, 42, 42, 42);
+ //static const Color surfaceDark = Color.fromARGB(255, 100, 98, 98);
 
-  static const Color backgroundLight = Color(0xFFF5F5F5); 
-  static const Color backgroundDark = Color(0xFFE0E0E0);
+  // 💖 Accent
+  static const Color primary = Color(0xFFFF10F0);
+static const Color secondary = Color(0xFF00E5FF);
 
-  static const Color textDark = Color(0xFF212121);
-  static const Color textLight = Color(0xFFFFFFFF);
-
-  static const Color statusConfirmed = Color(0xFF4CAF50);
-  static const Color statusPending = accent;
-  static const Color statusCanceled = Color(0xFFF44336);
+  // 📝 Text
+  static const Color textDark = Colors.white;
+  static const Color textDarkMuted = Colors.white70;
 }

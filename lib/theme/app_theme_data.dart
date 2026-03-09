@@ -8,25 +8,18 @@ import 'app_button_theme.dart';
 import 'app_appbar_theme.dart';
 
 class AppThemeData {
-  static ThemeData get lightTheme {
+  static ThemeData get darkTheme {
     return ThemeData(
       useMaterial3: true,
+      brightness: Brightness.dark,
 
-      colorScheme: AppColorScheme.light,
-      scaffoldBackgroundColor: AppColors.backgroundLight,
+      colorScheme: AppColorScheme.dark,
+      scaffoldBackgroundColor: AppColors.backgroundDark,
 
-      textTheme: AppTextTheme.light,
-      inputDecorationTheme: AppInputTheme.light,
-      elevatedButtonTheme: AppButtonTheme.light,
-      appBarTheme: AppAppBarTheme.light,
-
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        selectedItemColor: AppColors.primary,
-        unselectedItemColor: Colors.grey,
-        backgroundColor: AppColors.textLight,
-        elevation: 5,
-        type: BottomNavigationBarType.fixed,
-      ),
+      textTheme: AppTextTheme.dark,
+      inputDecorationTheme: AppInputTheme.dark,
+      elevatedButtonTheme: AppButtonTheme.dark,
+      appBarTheme: AppAppBarTheme.dark,
     );
   }
 }

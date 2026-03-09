@@ -2,9 +2,14 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
 class AppColorScheme {
-  static const ColorScheme light = ColorScheme.light(
-    primary: Color.fromARGB(255, 92, 164, 156),
-    secondary: AppColors.accent,
-    surface: AppColors.textLight,
+  static ColorScheme dark = const ColorScheme.dark(
+    primary: AppColors.primary,
+    secondary: AppColors.secondary,
+    background: AppColors.backgroundDark,
+    surface: AppColors.surfaceDark,
+    onPrimary: Colors.black,
+    onSecondary: Colors.black,
+    onBackground: AppColors.textDarkMuted,
+    onSurface: AppColors.textDarkMuted,
   );
 }

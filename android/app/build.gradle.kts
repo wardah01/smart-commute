@@ -26,7 +26,7 @@ android {
         applicationId = "com.example.smart_commute"
         
         // Change this line from flutter.minSdkVersion to 21
-        minSdk = 21 
+        minSdk = flutter.minSdkVersion 
         
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
