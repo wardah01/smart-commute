@@ -1,6 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:smart_commute/screens/post_ride_screen.dart';
+import 'package:smart_commute/screens/search_ride_screen.dart';
 import 'package:smart_commute/screens/signup_screen.dart';
 // Import your theme and screens
 import 'theme/app_theme_data.dart';
@@ -33,7 +35,9 @@ class MyApp extends StatelessWidget {
       SplashScreen.id:(context)=> SplashScreen(),
       LoginScreen.id:(context)=>LoginScreen(),
       SignupScreen.id:(context)=>SignupScreen(),
-      HomeScreen.id:(context)=>HomeScreen()
+      HomeScreen.id:(context)=>HomeScreen(),
+      PostRideScreen.id:(context)=>PostRideScreen(),
+      SearchRideScreen.id:(context)=>SearchRideScreen(),
     },
     );
   }

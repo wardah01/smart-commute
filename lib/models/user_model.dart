@@ -5,6 +5,7 @@ class UserModel {
   final String email;
   final String phoneNumber;
   final String? licensePlate; 
+  final String? profileImageUrl;
   final String profession;
   final String gender;
 
@@ -15,6 +16,7 @@ class UserModel {
     required this.email,
     required this.phoneNumber,
     this.licensePlate,
+    this.profileImageUrl,
     required this.profession,
     required this.gender,
   });
@@ -28,6 +30,7 @@ class UserModel {
       'email': email,
       'phoneNumber': phoneNumber,
       'licensePlate': licensePlate,
+      'profileImageUrl': profileImageUrl,
       'profession' : profession,
       'gender': gender,
     };
@@ -42,6 +45,7 @@ class UserModel {
       email: map['email'] ?? '',
       phoneNumber: map['phoneNumber'] ?? '',
       licensePlate: map['licensePlate'], // Can stay null
+      profileImageUrl: map['profileImageUrl'],
       profession: map['profession']?? '',
       gender:  map['gender'] ?? '',
     );

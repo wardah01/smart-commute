@@ -1,7 +1,5 @@
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
@@ -34,7 +32,7 @@ class _SignupScreenState extends State<SignupScreen> {
   String? _selectedProfession;
   String? _selectedGender;
   bool _isLoading = false;
-  dynamic _profileImage;
+  File? _profileImageFile;
 
   final List<String> Professions = [
     'Business / Entrepreneur',
@@ -67,10 +65,17 @@ class _SignupScreenState extends State<SignupScreen> {
           _phoneController.text.trim(),
           finalProfession,
           _selectedGender,
+          profileImageFile: _profileImageFile,
         );
 
         if (user != null && mounted) {
           Navigator.pushReplacementNamed(context, HomeScreen.id);
+        } else if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Signup failed. Please try again.'),
+            ),
+          );
         }
       } catch (e) {
         ScaffoldMessenger.of(
@@ -102,16 +107,13 @@ class _SignupScreenState extends State<SignupScreen> {
     );
 
     if (pickedFile != null) {
-      // 2. Convert XFile to a standard File
-      File imageFile = File(pickedFile.path);
+      // On mobile/desktop: crop the selected file before using it.
+      final File imageFile = File(pickedFile.path);
+      final File? croppedResult = await _cropImage(imageFile);
 
-      // 3. Send it to the cropper
-      File? croppedResult = await _cropImage(imageFile);
-
-      // 4. Update the UI if the user didn't cancel the crop
       if (croppedResult != null && mounted) {
         setState(() {
-          _profileImage = croppedResult;
+          _profileImageFile = croppedResult;
         });
       }
     }
@@ -137,7 +139,7 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   void _showFullImage() {
-    if (_profileImage == null) return;
+    if (_profileImageFile == null) return;
 
     showDialog(
       context: context,
@@ -149,7 +151,7 @@ class _SignupScreenState extends State<SignupScreen> {
             tag: 'profile_pic',
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.file(_profileImage!, fit: BoxFit.contain),
+              child: Image.file(_profileImageFile!, fit: BoxFit.contain),
             ),
           ),
         ),
@@ -159,6 +161,11 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final ImageProvider<Object>? profileImageProvider = _profileImageFile !=
+        null
+      ? FileImage(_profileImageFile!)
+      : null;
+
     return Scaffold(
       appBar: AppBar(title: Text('Sign Up'), centerTitle: true),
       body: _isLoading
@@ -183,10 +190,8 @@ class _SignupScreenState extends State<SignupScreen> {
                                   child: CircleAvatar(
                                     radius: 55,
                                     backgroundColor: AppColors.surfaceDark,
-                                    backgroundImage: _profileImage != null
-                                        ? FileImage(_profileImage!)
-                                        : null,
-                                    child: _profileImage == null
+                                    backgroundImage: profileImageProvider,
+                                    child: profileImageProvider == null
                                         ? Icon(
                                             Icons.person,
                                             size: 60,
@@ -357,7 +362,9 @@ class _SignupScreenState extends State<SignupScreen> {
                                     : {_selectedGender!},
                                 onSelectionChanged: (newSelection) {
                                   setState(() {
-                                    _selectedGender = newSelection.first;
+                                    _selectedGender = newSelection.isEmpty
+                                        ? null
+                                        : newSelection.first;
                                   });
                                 },
                               ),
