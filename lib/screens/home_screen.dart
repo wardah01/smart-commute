@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:smart_commute/screens/main_app_shell.dart';
 import 'package:smart_commute/screens/post_ride_screen.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 //import 'package:smart_commute/screens/post_ride_screen.dart'; 
@@ -83,7 +84,7 @@ class HomeScreen extends StatelessWidget {
                 iconColor: AppColors.primary,
                 onTap: () {
                   // Direct navigation to Search
-                  Navigator.pushNamed(context, SearchRideScreen.id);
+                  Navigator.pushNamed(context, MainAppShell.id,arguments: 0);
                 },
               ),
             ),
@@ -96,7 +97,7 @@ class HomeScreen extends StatelessWidget {
                 iconColor: AppColors.primary,
                 onTap: () {
                   // Direct navigation to Post
-                  Navigator.pushNamed(context, PostRideScreen.id);
+                  Navigator.pushNamed(context, MainAppShell.id,arguments: 1);
                 },
               ),
             ),

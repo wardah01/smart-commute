@@ -9,14 +9,28 @@ class AppInputTheme {
       borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide.none,
     ),
+    enabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.surfaceDark),
+    ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(
-        color: AppColors.primary,
-        width: 1.5,
-      ),
+      borderSide: const BorderSide(color: AppColors.primary, width: 1),
+    ),
+    errorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.primary, width: 1),
+    ),
+    focusedErrorBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
+    ),
+    disabledBorder: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: AppColors.surfaceDark),
     ),
     labelStyle: const TextStyle(color: Colors.white60),
     hintStyle: const TextStyle(color: Colors.white38),
+    floatingLabelStyle: const TextStyle(color: AppColors.primary),
   );
 }
