@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:smart_commute/screens/chat_screen.dart';
 import 'package:smart_commute/screens/main_app_shell.dart';
 import 'package:smart_commute/screens/post_ride_screen.dart';
+import 'package:smart_commute/screens/register_vehicle_screen.dart';
 import 'package:smart_commute/screens/search_ride_screen.dart';
 import 'package:smart_commute/screens/signup_screen.dart';
 // Import your theme and screens
@@ -42,6 +43,7 @@ class MyApp extends StatelessWidget {
       SearchRideScreen.id:(context)=>SearchRideScreen(),
       ChatScreen.id:(context)=>ChatScreen(),
       MainAppShell.id:(context)=>MainAppShell(),  
+      RegisterVehicleScreen.id:(context)=>RegisterVehicleScreen(),
     },
     );
   }

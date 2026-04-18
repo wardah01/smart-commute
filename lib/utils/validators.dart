@@ -38,4 +38,38 @@ class Validators {
     }
     return null;
   }
+
+  static String? validateLocation(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Location is required';
+    }
+    return null;
+  }
+
+  static String? validateDate(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Date is required';
+    }
+    return null;
+  }
+
+  static String? validateTime(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Time is required';
+    }
+    return null;
+  }
+
+  static String? validatePrice(String? value) {
+    if (value == null || value.trim().isEmpty) {
+      return 'Price is required';
+    }
+
+    final price = double.tryParse(value.trim());
+    if (price == null || price <= 0) {
+      return 'Enter a valid price';
+    }
+
+    return null;
+  }
 }

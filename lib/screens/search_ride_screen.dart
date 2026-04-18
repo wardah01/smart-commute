@@ -11,6 +11,8 @@ class SearchRideScreen extends StatefulWidget {
 class _SearchRideScreenState extends State<SearchRideScreen> {
   @override
   Widget build(BuildContext context) {
-    return const Placeholder();
+    return Scaffold(
+      
+    );
   }
 }

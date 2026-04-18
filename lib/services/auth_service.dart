@@ -109,4 +109,7 @@ class AuthService {
       .timeout(const Duration(seconds: 20));
     return snapshot.ref.getDownloadURL();
   }
+  String? getCurrentUserId() {
+  return FirebaseAuth.instance.currentUser?.uid;
+}
 }
