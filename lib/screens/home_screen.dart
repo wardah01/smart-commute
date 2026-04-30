@@ -5,7 +5,6 @@ import 'package:smart_commute/screens/main_app_shell.dart';
 import 'package:smart_commute/screens/post_ride_screen.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 //import 'package:smart_commute/screens/post_ride_screen.dart'; 
-import 'package:smart_commute/screens/search_ride_screen.dart';
 import 'package:smart_commute/utils/dynamicgreeting.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -14,6 +13,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentUser = FirebaseAuth.instance.currentUser;
+
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
       appBar: AppBar(
@@ -37,42 +38,75 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           children: [
             // Dynamic Greeting Header
-            StreamBuilder<DocumentSnapshot>(
-              stream: FirebaseFirestore.instance
-                  .collection('users')
-                  .doc(FirebaseAuth.instance.currentUser?.uid)
-                  .snapshots(),
-              builder: (context, snapshot) {
-                final userData = snapshot.data?.data() as Map<String, dynamic>?;
-                final name = userData?['firstName'] ?? 'User';
-                final imageUrl = userData?['profilePic']; 
+            if (currentUser == null)
+              const Row(
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: AppColors.surfaceDark,
+                    child: Icon(Icons.person, color: Colors.white70),
+                  ),
+                  SizedBox(width: 12),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Welcome back',
+                        style: TextStyle(color: Colors.white54, fontSize: 12),
+                      ),
+                      Text(
+                        'Guest',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              )
+            else
+              StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                stream: FirebaseFirestore.instance
+                    .collection('users')
+                    .doc(currentUser.uid)
+                    .snapshots(),
+                builder: (context, snapshot) {
+                  final userData = snapshot.data?.data();
+                  final name = userData?['firstName'] ?? 'User';
+                  final imageUrl = userData?['profilePic'];
 
-                return Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 22,
-                      backgroundColor: AppColors.surfaceDark,
-                      backgroundImage: (imageUrl != null && imageUrl.isNotEmpty)
-                          ? NetworkImage(imageUrl)
-                          : null,
-                      child: (imageUrl == null || imageUrl.isEmpty)
-                          ? const Icon(Icons.person, color: Colors.white70)
-                          : null,
-                    ),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(getGreeting(), 
-                          style: const TextStyle(color: Colors.white54, fontSize: 12)),
-                        Text(name, 
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
-                  ],
-                );
-              },
-            ),
+                  return Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 22,
+                        backgroundColor: AppColors.surfaceDark,
+                        backgroundImage: (imageUrl != null && imageUrl.isNotEmpty)
+                            ? NetworkImage(imageUrl)
+                            : null,
+                        child: (imageUrl == null || imageUrl.isEmpty)
+                            ? const Icon(Icons.person, color: Colors.white70)
+                            : null,
+                      ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(getGreeting(),
+                              style: const TextStyle(
+                                  color: Colors.white54, fontSize: 12)),
+                          Text(name,
+                              style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ],
+                  );
+                },
+              ),
             const SizedBox(height: 30),
 
             // Direct Navigation Cards
