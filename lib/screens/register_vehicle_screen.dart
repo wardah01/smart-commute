@@ -86,10 +86,10 @@ class _RegisterVehicleScreenState extends State<RegisterVehicleScreen> {
     );
 
     try {
-      await FirebaseFirestore.instance
-          .collection('vehicles')
-          .doc(uid)
-          .set(vehicle.toMap());
+      await FirebaseFirestore.instance.collection('vehicles').add({
+        ...vehicle.toMap(),
+        'userId': uid,
+      });
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
