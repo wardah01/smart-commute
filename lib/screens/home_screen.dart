@@ -2,10 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:smart_commute/screens/main_app_shell.dart';
-import 'package:smart_commute/screens/post_ride_screen.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 //import 'package:smart_commute/screens/post_ride_screen.dart'; 
-import 'package:smart_commute/screens/search_ride_screen.dart';
 import 'package:smart_commute/utils/dynamicgreeting.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -14,6 +12,25 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currentUser = FirebaseAuth.instance.currentUser;
+
+    if (currentUser == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) {
+          Navigator.pushReplacementNamed(context, 'auth_wrapper');
+        }
+      });
+
+      return const Scaffold(
+        backgroundColor: AppColors.backgroundDark,
+        body: Center(
+          child: CircularProgressIndicator(
+            color: Colors.white70,
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: AppColors.backgroundDark,
       appBar: AppBar(
@@ -37,15 +54,81 @@ class HomeScreen extends StatelessWidget {
         child: Column(
           children: [
             // Dynamic Greeting Header
-            StreamBuilder<DocumentSnapshot>(
+            StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
               stream: FirebaseFirestore.instance
                   .collection('users')
-                  .doc(FirebaseAuth.instance.currentUser?.uid)
+                  .doc(currentUser.uid)
                   .snapshots(),
               builder: (context, snapshot) {
-                final userData = snapshot.data?.data() as Map<String, dynamic>?;
+                if (snapshot.hasError) {
+                  return Row(
+                    children: [
+                      const CircleAvatar(
+                        radius: 22,
+                        backgroundColor: AppColors.surfaceDark,
+                        child: Icon(Icons.error_outline, color: Colors.redAccent),
+                      ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(getGreeting(),
+                              style: const TextStyle(
+                                  color: Colors.white54, fontSize: 12)),
+                          const Text(
+                            'Unable to load profile',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                }
+
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 22,
+                        backgroundColor: AppColors.surfaceDark,
+                        child: SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white70,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Loading profile...',
+                            style: TextStyle(color: Colors.white54, fontSize: 12),
+                          ),
+                          Text(
+                            'Smart Commute',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  );
+                }
+
+                final userData = snapshot.data?.data();
                 final name = userData?['firstName'] ?? 'User';
-                final imageUrl = userData?['profilePic']; 
+                final imageUrl = userData?['profilePic'];
 
                 return Row(
                   children: [
@@ -63,10 +146,14 @@ class HomeScreen extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(getGreeting(), 
-                          style: const TextStyle(color: Colors.white54, fontSize: 12)),
-                        Text(name, 
-                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                        Text(getGreeting(),
+                            style: const TextStyle(
+                                color: Colors.white54, fontSize: 12)),
+                        Text(name,
+                            style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ],
