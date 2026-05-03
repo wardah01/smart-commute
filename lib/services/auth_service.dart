@@ -11,7 +11,7 @@ class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final FirebaseStorage _storage = FirebaseStorage.instance;
-  
+
   Future<User?> signIn(String email, String password) async {
     try {
       final credential = await _auth.signInWithEmailAndPassword(
@@ -24,7 +24,6 @@ class AuthService {
     }
   }
 
-  
   Future<User?> signUp(
     String firstName,
     String lastName,
@@ -84,11 +83,9 @@ class AuthService {
     }
   }
 
- 
   Future<void> signOut() async {
     await _auth.signOut();
   }
-
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
@@ -100,16 +97,17 @@ class AuthService {
       return null;
     }
 
-    final imageRef = _storage
-        .ref()
-        .child('profile_images/$userId/${DateTime.now().millisecondsSinceEpoch}.jpg');
+    final imageRef = _storage.ref().child(
+      'profile_images/$userId/${DateTime.now().millisecondsSinceEpoch}.jpg',
+    );
 
     final snapshot = await imageRef
-      .putFile(profileImageFile)
-      .timeout(const Duration(seconds: 20));
+        .putFile(profileImageFile)
+        .timeout(const Duration(seconds: 20));
     return snapshot.ref.getDownloadURL();
   }
+
   String? getCurrentUserId() {
-  return FirebaseAuth.instance.currentUser?.uid;
-}
+    return FirebaseAuth.instance.currentUser?.uid;
+  }
 }

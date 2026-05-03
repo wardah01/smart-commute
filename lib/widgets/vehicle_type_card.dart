@@ -22,12 +22,13 @@ class VehicleTypeCard extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           color: //isSelected
-            //  ? AppColors.primary.withValues(alpha: 0.50)
-               AppColors.surfaceDark, 
+              //  ? AppColors.primary.withValues(alpha: 0.50)
+              AppColors.surfaceDark,
 
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color:isSelected? AppColors.primary : AppColors.surfaceDark)
+            color: isSelected ? AppColors.primary : AppColors.surfaceDark,
+          ),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,

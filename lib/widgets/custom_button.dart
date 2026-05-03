@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/app_loader.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;
@@ -18,15 +18,7 @@ class CustomButton extends StatelessWidget {
     return ElevatedButton(
       onPressed: isLoading ? null : onPressed,
       child: isLoading
-          ? const SizedBox(
-              height: 24,
-              width: 24,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-
-                color: AppColors.primary,
-              ),
-            )
+          ? const AppLoader()
           : Text(text),
     );
   }

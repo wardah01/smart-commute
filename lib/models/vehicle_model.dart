@@ -1,11 +1,11 @@
 class VehicleModel {
   final String? id;
-  final String userId; 
-  final String vehicleType; 
-  final String model; 
+  final String userId;
+  final String vehicleType;
+  final String model;
   final String licensePlate;
   final String color;
-  final int totalSeats; 
+  final int totalSeats;
 
   VehicleModel({
     this.id,
@@ -30,7 +30,6 @@ class VehicleModel {
     };
   }
 
-  
   factory VehicleModel.fromMap(Map<String, dynamic> map, String id) {
     return VehicleModel(
       id: id,

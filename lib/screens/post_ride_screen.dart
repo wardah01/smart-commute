@@ -6,6 +6,9 @@ import 'package:smart_commute/screens/register_vehicle_screen.dart';
 import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/services/ride_service.dart';
 import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/app_loader.dart';
+import 'package:smart_commute/utils/date_time_helper.dart';
+import 'package:smart_commute/utils/simple_label_style.dart';
 import 'package:smart_commute/utils/validators.dart';
 import 'package:smart_commute/widgets/custom_button.dart';
 import 'package:smart_commute/widgets/post_ride_no_vehicle_banner.dart';
@@ -49,15 +52,27 @@ class _PostRideScreenState extends State<PostRideScreen> {
     super.dispose();
   }
 
-  RideModel _buildRideModel({required String driverId}) {
+  RideModel _buildRideModel({
+    required String driverId,
+    required String driverName,
+    required String vehicleId,
+  }) {
     final stopovers = _stopoversController.text
         .split('\n')
         .map((stop) => stop.trim())
         .where((stop) => stop.isNotEmpty)
         .toList();
 
+    // ✨ Convert date and time strings to DateTime, then to Timestamp
+    final DateTime departureDateTime = combineDateAndTime(
+      _dateController.text.trim(),
+      _timeController.text.trim(),
+    );
+
     return RideModel(
       driverId: driverId,
+      driverName: driverName,
+      vehicleId: vehicleId,
       leavingFrom: _leavingFromController.text.trim(),
       stopovers: stopovers,
       goingTo: _goingToController.text.trim(),
@@ -66,10 +81,11 @@ class _PostRideScreenState extends State<PostRideScreen> {
       pricePerPassenger: double.tryParse(_priceController.text.trim()) ?? 0,
       seatsAvailable: _seats,
       notes: _notesController.text.trim(),
+      departureTime: Timestamp.fromDate(departureDateTime), // ✨ NEW
     );
   }
 
-  void _onPublishRide() async {
+  void _onPublishRide({required String? vehicleId}) async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
@@ -80,7 +96,29 @@ class _PostRideScreenState extends State<PostRideScreen> {
         throw Exception("You must be logged in to publish a ride.");
       }
 
-      final ride = _buildRideModel(driverId: driverId);
+      // Fetch current user's name to denormalize into the ride doc
+      String driverName = 'Driver';
+      try {
+        final doc = await FirebaseFirestore.instance.collection('users').doc(driverId).get();
+        final data = doc.data();
+        final first = (data?['firstName'] ?? '').toString().trim();
+        final last = (data?['lastName'] ?? '').toString().trim();
+        final full = '$first $last'.trim();
+        if (full.isNotEmpty) driverName = full;
+      } catch (_) {
+        // fallback to generic label
+      }
+
+      final String resolvedVehicleId = vehicleId ?? '';
+      if (resolvedVehicleId.isEmpty) {
+        throw Exception('You must select a vehicle before publishing a ride.');
+      }
+
+      final ride = _buildRideModel(
+        driverId: driverId,
+        driverName: driverName,
+        vehicleId: resolvedVehicleId,
+      );
       await RideService().createRide(ride);
 
       if (mounted) {
@@ -110,7 +148,9 @@ class _PostRideScreenState extends State<PostRideScreen> {
     );
     if (picked != null) {
       setState(() {
-        _dateController.text = "${picked.day}/${picked.month}/${picked.year}";
+        // Format with leading zeros: dd/MM/yyyy
+        _dateController.text =
+            "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
       });
     }
   }
@@ -123,7 +163,13 @@ class _PostRideScreenState extends State<PostRideScreen> {
     );
     if (picked != null) {
       setState(() {
-        _timeController.text = picked.format(context);
+        // Format as h:mm a (12-hour with AM/PM)
+        final hour = picked.hour == 0
+            ? 12
+            : (picked.hour > 12 ? picked.hour - 12 : picked.hour);
+        final minute = picked.minute.toString().padLeft(2, '0');
+        final period = picked.hour < 12 ? 'AM' : 'PM';
+        _timeController.text = "$hour:$minute $period";
       });
     }
   }
@@ -179,7 +225,9 @@ class _PostRideScreenState extends State<PostRideScreen> {
     return vehicles.first;
   }
 
-  Future<void> _openVehicleSwitcherBottomSheet(List<VehicleModel> vehicles) async {
+  Future<void> _openVehicleSwitcherBottomSheet(
+    List<VehicleModel> vehicles,
+  ) async {
     final VehicleModel currentlySelected = _resolveSelectedVehicle(vehicles);
     final String initialVehicleId =
         currentlySelected.id ?? vehicles.first.id ?? 'vehicle_0';
@@ -201,19 +249,25 @@ class _PostRideScreenState extends State<PostRideScreen> {
 
   @override
   Widget build(BuildContext context) {
+    String? activeVehicleId;
+
     return Scaffold(
+      drawer: const Drawer(),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
         title: const Text(
           "Post a Ride",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_none, color: Colors.white70),
+            onPressed: () {},
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -228,13 +282,18 @@ class _PostRideScreenState extends State<PostRideScreen> {
                   stream: _registeredVehiclesStream(),
                   builder: (context, snapshot) {
                     if (snapshot.connectionState == ConnectionState.waiting) {
-                      return const Center(child: CircularProgressIndicator());
+                      return const AppLoader(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                      );
                     }
 
                     if (snapshot.hasError) {
                       return PostRideNoVehicleBanner(
                         onTap: () {
-                          Navigator.pushNamed(context, RegisterVehicleScreen.id);
+                          Navigator.pushNamed(
+                            context,
+                            RegisterVehicleScreen.id,
+                          );
                         },
                       );
                     }
@@ -243,12 +302,16 @@ class _PostRideScreenState extends State<PostRideScreen> {
                     if (vehicles.isEmpty) {
                       return PostRideNoVehicleBanner(
                         onTap: () {
-                          Navigator.pushNamed(context, RegisterVehicleScreen.id);
+                          Navigator.pushNamed(
+                            context,
+                            RegisterVehicleScreen.id,
+                          );
                         },
                       );
                     }
 
                     final selectedVehicle = _resolveSelectedVehicle(vehicles);
+                    activeVehicleId = selectedVehicle.id;
                     return PostRideVehicleSelector(
                       vehicles: vehicles,
                       selectedVehicle: selectedVehicle,
@@ -264,14 +327,9 @@ class _PostRideScreenState extends State<PostRideScreen> {
 
                 SizedBox(height: 15),
 
-                Text(
+                const Text(
                   "LEAVING FROM",
-                  style: TextStyle(
-                    color: AppColors.secondary, // Secondary Slate
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                  ),
+                  style: simpleLabelStyle,
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -288,14 +346,9 @@ class _PostRideScreenState extends State<PostRideScreen> {
 
                 const SizedBox(height: 15),
 
-                Text(
+                const Text(
                   "STOPOVERS (OPTIONAL)",
-                  style: TextStyle(
-                    color: AppColors.secondary, // Secondary Slate
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                  ),
+                  style: simpleLabelStyle,
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -315,14 +368,9 @@ class _PostRideScreenState extends State<PostRideScreen> {
 
                 SizedBox(height: 15),
 
-                Text(
+                const Text(
                   "GOING TO",
-                  style: TextStyle(
-                    color: AppColors.secondary, // Secondary Slate
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.5,
-                  ),
+                  style: simpleLabelStyle,
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -344,14 +392,9 @@ class _PostRideScreenState extends State<PostRideScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             "DATE",
-                            style: TextStyle(
-                              color: AppColors.secondary, // Secondary Slate
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                            ),
+                            style: simpleLabelStyle,
                           ),
                           const SizedBox(height: 6),
                           TextFormField(
@@ -382,14 +425,9 @@ class _PostRideScreenState extends State<PostRideScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             "TIME",
-                            style: TextStyle(
-                              color: AppColors.secondary, // Secondary Slate
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 1.5,
-                            ),
+                            style: simpleLabelStyle,
                           ),
                           const SizedBox(height: 6),
                           TextFormField(
@@ -417,12 +455,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
                 SizedBox(height: 15),
                 const Text(
                   "PRICE PER PASSENGER",
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.secondary, // Slate secondary
-                    letterSpacing: 1.5,
-                  ),
+                  style: simpleLabelStyle,
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -430,10 +463,6 @@ class _PostRideScreenState extends State<PostRideScreen> {
                   keyboardType: TextInputType.numberWithOptions(decimal: true),
                   decoration: InputDecoration(
                     hintText: "Enter price (e.g., 5.00)",
-                    prefixIcon: const Icon(
-                      Icons.attach_money,
-                      color: AppColors.secondary,
-                    ),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -443,12 +472,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
                 SizedBox(height: 15),
                 const Text(
                   "SEATS AVAILABLE",
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.secondary, // Slate secondary
-                    letterSpacing: 1.5,
-                  ),
+                  style: simpleLabelStyle,
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -476,12 +500,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
                 SizedBox(height: 15),
                 const Text(
                   "DRIVER'S NOTES (OPTIONAL)",
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.secondary, // Slate secondary
-                    letterSpacing: 1.5,
-                  ),
+                  style: simpleLabelStyle,
                 ),
                 const SizedBox(height: 6),
                 TextFormField(
@@ -498,7 +517,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
                 CustomButton(
                   text: "PUBLISH RIDE",
                   isLoading: _isLoading,
-                  onPressed: _onPublishRide,
+                  onPressed: () => _onPublishRide(vehicleId: activeVehicleId),
                 ),
               ],
             ),

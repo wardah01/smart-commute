@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smart_commute/models/ride_model.dart';
+import 'package:smart_commute/services/ride_service.dart';
+import 'package:smart_commute/widgets/search_form.dart';
+import 'package:smart_commute/widgets/recent_searches.dart';
+import 'package:smart_commute/widgets/ride_tile.dart';
 import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/app_loader.dart';
+import 'package:smart_commute/utils/simple_label_style.dart';
 import 'package:smart_commute/utils/validators.dart';
 
 class SearchRideScreen extends StatefulWidget {
@@ -14,22 +22,176 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   final TextEditingController _leavingFromController = TextEditingController();
   final TextEditingController _goingToController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+  final RideService _rideService = RideService();
+  static const EdgeInsets _sectionInset = EdgeInsets.only(left: 14.0);
+
+  List<RideModel> _searchResults = [];
+  bool _isSearching = false;
+  bool _hasSearched = false;
+  // driverName is now stored on RideModel (denormalized)
+
+  // Search history
+  List<String> _recentSearches = [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSearchHistory();
+  }
+
+  Future<void> _loadSearchHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final list = prefs.getStringList('search_history') ?? [];
+      setState(() {
+        _recentSearches = list;
+      });
+    } catch (_) {
+      setState(() {
+        _recentSearches = [];
+      });
+    }
+  }
+
+  // Save a new search to history
+  Future<void> _saveToSearchHistory(String origin, String destination) async {
+    final searchEntry = '$origin -> $destination';
+
+    setState(() {
+      _recentSearches.removeWhere((item) => item == searchEntry);
+      _recentSearches.insert(0, searchEntry);
+      if (_recentSearches.length > 3) {
+        _recentSearches = _recentSearches.take(3).toList();
+      }
+    });
+
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList('search_history', _recentSearches);
+    } catch (_) {
+      // ignore persistence errors
+    }
+  }
+
+  // When user taps a recent search chip
+  Future<void> _onRecentSearchTap(String searchEntry) async {
+    // Parse "Origin -> Destination" format
+    final parts = searchEntry.split(' -> ');
+
+    if (parts.length == 2) {
+      final origin = parts[0].trim();
+      final destination = parts[1].trim();
+
+      // Fill the input fields
+      setState(() {
+        _leavingFromController.text = origin;
+        _goingToController.text = destination;
+      });
+
+      // Perform search automatically
+      await _onSearchPressed();
+    }
+  }
+
+  // Check if this is a returning user (has search history)
+  bool _isReturningUser() {
+    return _recentSearches.isNotEmpty;
+  }
+
+  Widget _buildAvailableRideTile(RideModel ride) {
+    return RideTile(ride: ride);
+  }
+
+  @override
+  void dispose() {
+    _leavingFromController.dispose();
+    _goingToController.dispose();
+    super.dispose();
+  }
+
+  Widget _guideItem(IconData icon, String title, String subtitle) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon, color: AppColors.primary),
+      title: Text(
+        title,
+        style: const TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      subtitle: Text(
+        subtitle,
+        style: const TextStyle(color: Colors.grey, fontSize: 13),
+      ),
+    );
+  }
+
+  Future<void> _onSearchPressed() async {
+    FocusScope.of(context).unfocus();
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    final origin = _leavingFromController.text.trim();
+    final destination = _goingToController.text.trim();
+
+    setState(() {
+      _isSearching = true;
+      _hasSearched = true;
+    });
+
+    
+    _saveToSearchHistory(origin, destination);
+
+    try {
+      final results = await _rideService.searchAvailableRides(
+        origin: origin,
+        destination: destination,
+      );
+
+      if (!mounted) return;
+
+      setState(() {
+        _searchResults = results;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _searchResults = [];
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Search failed: ${e.toString()}')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSearching = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      drawer: const Drawer(),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
         title: const Text(
           "Find a Ride",
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.notifications_none, color: Colors.white70),
+            onPressed: () {},
+          ),
+          const SizedBox(width: 8),
+        ],
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -37,205 +199,87 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Card(
-                color: AppColors.surfaceDark,
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(14.0),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'LEAVING FROM',
-                          style: TextStyle(
-                            color: AppColors.secondary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        TextFormField(
-                          controller: _leavingFromController,
-                          validator: Validators.validateLocation,
-                          decoration: InputDecoration(
-                            hintText: 'City, street, or station',
-                            prefixIcon: Icon(
-                              Icons.my_location,
-                              color: AppColors.secondary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-                        Text(
-                          'GOING TO',
-                          style: TextStyle(
-                            color: AppColors.secondary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 1.5,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        TextFormField(
-                          controller: _goingToController,
-                          validator: Validators.validateLocation,
-                          decoration: InputDecoration(
-                            hintText: 'Enter your destination',
-                            prefixIcon: Icon(
-                              Icons.location_on,
-                              color: AppColors.secondary,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 15),
-                        SizedBox(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              FocusScope.of(context).unfocus();
-                              if (_formKey.currentState!.validate()) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Processing Search...'),
-                                  ),
-                                );
-
-                                print("From: ${_leavingFromController.text}");
-                                print("To: ${_goingToController.text}");
-                              } else {
-                
-                                print("Validation failed");
-                              }
-                            },
-                            icon: const Icon(Icons.search),
-                            label: Text(
-                              'Search Rides',
-                              style: TextStyle(
-                                color: AppColors.primary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              SearchForm(
+                leavingFromController: _leavingFromController,
+                goingToController: _goingToController,
+                formKey: _formKey,
+                isSearching: _isSearching,
+                onSearch: _onSearchPressed,
+                leavingValidator: Validators.validateLocation,
+                goingValidator: Validators.validateLocation,
               ),
               const SizedBox(height: 20),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const ClampingScrollPhysics(),
-                child: Row(
+              if (_isSearching)
+                const AppLoader(padding: EdgeInsets.symmetric(vertical: 12))
+              else if (_hasSearched && _searchResults.isEmpty)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(vertical: 24),
+                    child: Text('No upcoming rides found for this route.'),
+                  ),
+                )
+              else if (_searchResults.isNotEmpty)
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.surfaceDark,
-                          foregroundColor: AppColors.secondary,
-                          textStyle: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.normal,
-                          ),
-                          minimumSize: const Size(0, 30),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
-                          ),
+                    if (_isReturningUser())
+                      Padding(
+                        padding: const EdgeInsets.only(left: 14.0, bottom: 20),
+                        child: RecentSearches(
+                          items: _recentSearches,
+                          onTap: _onRecentSearchTap,
                         ),
-                        onPressed: () {},
-                        child: const Text('Today'),
+                      ),
+                    Padding(
+                      padding: _sectionInset,
+                      child: Text(
+                        'AVAILABLE RIDES (${_searchResults.length})',
+                        style: simpleLabelStyle,
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.surfaceDark,
-                          foregroundColor: AppColors.secondary,
-                          textStyle: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.normal,
-                          ),
-                          minimumSize: const Size(0, 30),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
-                          ),
-                        ),
-                        onPressed: () {},
-                        child: const Text('Tomorrow'),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.surfaceDark,
-                          foregroundColor: AppColors.secondary,
-                          textStyle: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.normal,
-                          ),
-                          minimumSize: const Size(0, 30),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 10,
-                          ),
-                        ),
-                        onPressed: () {},
-                        child: const Text('Morning'),
-                      ),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.surfaceDark,
-                        foregroundColor: AppColors.secondary,
-                        textStyle: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.normal,
-                        ),
-                        minimumSize: const Size(0, 30),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 10,
-                        ),
-                      ),
-                      onPressed: () {},
-                      child: const Text('Evening'),
+                    const SizedBox(height: 12),
+                    ListView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      itemCount: _searchResults.length,
+                      itemBuilder: (context, index) {
+                        return _buildAvailableRideTile(_searchResults[index]);
+                      },
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              Column(
-                children: [
-                  Card(
-                    child: ListTile(
-                      title: const Text('Leaving from -> Going to'),
-                      subtitle: const Text('Price: 0 PKR'),
-                      trailing: const Icon(Icons.arrow_forward_ios),
-                      onTap: () {},
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Card(
-                    child: ListTile(
-                      title: const Text('Leaving from -> Going to'),
-                      subtitle: const Text('Price: 0 PKR'),
-                      trailing: const Icon(Icons.arrow_forward_ios),
-                      onTap: () {},
-                    ),
-                  ),
-                ],
-              ),
+                )
+              else
+                // Show recent searches if returning user, otherwise show guide
+                _isReturningUser()
+                    ? RecentSearches(
+                        items: _recentSearches,
+                        onTap: _onRecentSearchTap,
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            "HOW TO FIND A RIDE",
+                            style: simpleLabelStyle,
+                          ),
+                          const SizedBox(height: 16),
+                          _guideItem(
+                            Icons.search,
+                            "Search",
+                            "Enter your pickup and destination points.",
+                          ),
+                          _guideItem(
+                            Icons.event_available,
+                            "Choose",
+                            "Pick a ride that matches your timings.",
+                          ),
+                          _guideItem(
+                            Icons.check_circle_outline,
+                            "Book",
+                            "Confirm your seat and chat with the driver.",
+                          ),
+                        ],
+                      ),
             ],
           ),
         ),

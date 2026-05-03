@@ -7,14 +7,7 @@ class AppTextTheme {
       fontWeight: FontWeight.w600,
       fontSize: 20,
     ),
-    bodyLarge: TextStyle(
-      color: Colors.white70,
-      fontSize: 16,
-    ),
-    bodyMedium: TextStyle(
-      color: Colors.white60,
-      fontSize: 14,
-    ),
+    bodyLarge: TextStyle(color: Colors.white70, fontSize: 16),
+    bodyMedium: TextStyle(color: Colors.white60, fontSize: 14),
   );
 }
-

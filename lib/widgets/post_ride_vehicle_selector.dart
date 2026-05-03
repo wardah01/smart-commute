@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_commute/models/vehicle_model.dart';
 import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/simple_label_style.dart';
 
 class PostRideVehicleSelector extends StatelessWidget {
   final List<VehicleModel> vehicles;
@@ -35,12 +36,7 @@ class PostRideVehicleSelector extends StatelessWidget {
               const SizedBox(width: 8),
               const Text(
                 "SELECTED VEHICLE",
-                style: TextStyle(
-                  color: AppColors.secondary,
-                  fontSize: 11,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
+                style: simpleLabelStyle,
               ),
               const Spacer(),
               IconButton(

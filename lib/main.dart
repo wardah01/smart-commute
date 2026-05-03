@@ -14,6 +14,7 @@ import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'firebase_options.dart';
 import 'services/auth_service.dart';
+import 'utils/app_loader.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -32,19 +33,19 @@ class MyApp extends StatelessWidget {
 
       theme: AppThemeData.darkTheme,
 
-    initialRoute: SplashScreen.id,
-    routes: {
-      AuthWrapper.id:(context)=>AuthWrapper(),
-      SplashScreen.id:(context)=> SplashScreen(),
-      LoginScreen.id:(context)=>LoginScreen(),
-      SignupScreen.id:(context)=>SignupScreen(),
-      HomeScreen.id:(context)=>HomeScreen(),
-      PostRideScreen.id:(context)=>PostRideScreen(),
-      SearchRideScreen.id:(context)=>SearchRideScreen(),
-      ChatScreen.id:(context)=>ChatScreen(),
-      MainAppShell.id:(context)=>MainAppShell(),  
-      RegisterVehicleScreen.id:(context)=>RegisterVehicleScreen(),
-    },
+      initialRoute: SplashScreen.id,
+      routes: {
+        AuthWrapper.id: (context) => AuthWrapper(),
+        SplashScreen.id: (context) => SplashScreen(),
+        LoginScreen.id: (context) => LoginScreen(),
+        SignupScreen.id: (context) => SignupScreen(),
+        HomeScreen.id: (context) => HomeScreen(),
+        PostRideScreen.id: (context) => PostRideScreen(),
+        SearchRideScreen.id: (context) => SearchRideScreen(),
+        ChatScreen.id: (context) => ChatScreen(),
+        MainAppShell.id: (context) => MainAppShell(),
+        RegisterVehicleScreen.id: (context) => RegisterVehicleScreen(),
+      },
     );
   }
 }
@@ -58,7 +59,6 @@ class AuthWrapper extends StatelessWidget {
     return StreamBuilder<User?>(
       stream: AuthService().authStateChanges,
       builder: (context, snapshot) {
-
         if (snapshot.hasError) {
           return Scaffold(
             body: Center(
@@ -69,11 +69,10 @@ class AuthWrapper extends StatelessWidget {
 
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+            body: AppLoader(size: 32, strokeWidth: 3),
           );
         }
 
-    
         if (snapshot.hasData) {
           return const HomeScreen();
         }

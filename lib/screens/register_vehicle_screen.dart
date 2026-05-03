@@ -67,7 +67,9 @@ class _RegisterVehicleScreenState extends State<RegisterVehicleScreen> {
     if (uid == null) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please sign in before registering a vehicle')),
+        const SnackBar(
+          content: Text('Please sign in before registering a vehicle'),
+        ),
       );
       return;
     }
@@ -99,9 +101,9 @@ class _RegisterVehicleScreenState extends State<RegisterVehicleScreen> {
     } catch (e) {
       debugPrint("Failed to save vehicle: $e");
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Failed to register vehicle')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to register vehicle')),
+      );
     } finally {
       if (mounted) {
         setState(() {

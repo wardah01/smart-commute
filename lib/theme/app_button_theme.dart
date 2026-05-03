@@ -7,14 +7,8 @@ class AppButtonTheme {
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.black,
       minimumSize: const Size(double.infinity, 50),
-      textStyle: const TextStyle(
-        fontSize: 18, 
-        fontWeight: FontWeight.bold,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(30),
-      ),
+      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
     ),
   );
 }
-
