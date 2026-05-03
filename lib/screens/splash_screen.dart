@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:smart_commute/main.dart';
 import 'package:smart_commute/theme/app_colors.dart';
-import 'login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
   static const String id = 'splash_screen';
@@ -18,8 +17,7 @@ class _SplashScreenState extends State<SplashScreen> {
     super.initState();
 
     Timer(const Duration(seconds: 5), () {
-    Navigator.pushReplacementNamed(context, AuthWrapper.id);
-      
+      Navigator.pushReplacementNamed(context, AuthWrapper.id);
     });
   }
 

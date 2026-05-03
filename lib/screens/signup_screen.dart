@@ -7,6 +7,7 @@ import 'package:smart_commute/screens/home_screen.dart';
 import 'package:smart_commute/screens/login_screen.dart';
 import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/app_loader.dart';
 import 'package:smart_commute/utils/validators.dart';
 import 'package:smart_commute/widgets/custom_button.dart';
 
@@ -34,7 +35,7 @@ class _SignupScreenState extends State<SignupScreen> {
   bool _isLoading = false;
   File? _profileImageFile;
 
-  final List<String> Professions = [
+  final List<String> professions = [
     'Business / Entrepreneur',
     'Corporate / Office Staff',
     'Creative / Freelancer',
@@ -72,9 +73,7 @@ class _SignupScreenState extends State<SignupScreen> {
           Navigator.pushReplacementNamed(context, HomeScreen.id);
         } else if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Signup failed. Please try again.'),
-            ),
+            const SnackBar(content: Text('Signup failed. Please try again.')),
           );
         }
       } catch (e) {
@@ -161,15 +160,13 @@ class _SignupScreenState extends State<SignupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final ImageProvider<Object>? profileImageProvider = _profileImageFile !=
-        null
-      ? FileImage(_profileImageFile!)
-      : null;
+    final ImageProvider<Object>? profileImageProvider =
+        _profileImageFile != null ? FileImage(_profileImageFile!) : null;
 
     return Scaffold(
       appBar: AppBar(title: Text('Sign Up'), centerTitle: true),
       body: _isLoading
-          ? Center(child: CircularProgressIndicator(color: AppColors.primary))
+          ? const AppLoader(size: 32, strokeWidth: 3)
           : SafeArea(
               child: SingleChildScrollView(
                 child: Padding(
@@ -283,11 +280,11 @@ class _SignupScreenState extends State<SignupScreen> {
                         const SizedBox(height: 16),
 
                         DropdownButtonFormField<String>(
-                          value: _selectedProfession,
+                          initialValue: _selectedProfession,
                           decoration: const InputDecoration(
                             hintText: 'Profession',
                           ),
-                          items: Professions.map((String val) {
+                          items: professions.map((String val) {
                             return DropdownMenuItem(
                               value: val,
                               child: Text(val),

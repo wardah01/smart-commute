@@ -1,10 +1,10 @@
 class UserModel {
   final String uid;
   final String firstName;
-   final String lastName;
+  final String lastName;
   final String email;
   final String phoneNumber;
-  final String? licensePlate; 
+  final String? licensePlate;
   final String? profileImageUrl;
   final String profession;
   final String gender;
@@ -26,12 +26,12 @@ class UserModel {
     return {
       'uid': uid,
       'firstName': firstName,
-        'lastName': lastName,
+      'lastName': lastName,
       'email': email,
       'phoneNumber': phoneNumber,
       'licensePlate': licensePlate,
       'profileImageUrl': profileImageUrl,
-      'profession' : profession,
+      'profession': profession,
       'gender': gender,
     };
   }
@@ -41,13 +41,13 @@ class UserModel {
     return UserModel(
       uid: map['uid'] ?? '',
       firstName: map['firstName'] ?? '',
-        lastName: map['lastName'] ?? '',
+      lastName: map['lastName'] ?? '',
       email: map['email'] ?? '',
       phoneNumber: map['phoneNumber'] ?? '',
       licensePlate: map['licensePlate'], // Can stay null
       profileImageUrl: map['profileImageUrl'],
-      profession: map['profession']?? '',
-      gender:  map['gender'] ?? '',
+      profession: map['profession'] ?? '',
+      gender: map['gender'] ?? '',
     );
   }
 }

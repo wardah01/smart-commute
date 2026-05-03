@@ -15,15 +15,24 @@ class AppInputTheme {
     ),
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.primary, width: 1),
+      borderSide: BorderSide(
+        color: AppColors.primary.withValues(alpha: 0.45),
+        width: 1,
+      ),
     ),
     errorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.primary, width: 1),
+      borderSide: BorderSide(
+        color: AppColors.primary.withValues(alpha: 0.45),
+        width: 1,
+      ),
     ),
     focusedErrorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
-      borderSide: const BorderSide(color: AppColors.primary, width: 1.2),
+      borderSide: BorderSide(
+        color: AppColors.primary.withValues(alpha: 0.45),
+        width: 1.2,
+      ),
     ),
     disabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
