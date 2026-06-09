@@ -2,10 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_commute/models/booking_model.dart';
 import 'package:smart_commute/models/ride_model.dart';
+import 'package:smart_commute/screens/chat_screen.dart';
 import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/services/booking_service.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 import 'package:smart_commute/utils/app_loader.dart';
+import 'package:smart_commute/widgets/app_drawer.dart';
 import 'package:smart_commute/widgets/driver_ride_card.dart';
 import 'package:smart_commute/widgets/passenger_booking_card.dart';
 
@@ -32,9 +34,15 @@ class _ActivityScreenState extends State<ActivityScreen> {
         .where('passengerId', isEqualTo: userId)
         .snapshots()
         .map((snapshot) {
-          return snapshot.docs.map((doc) {
+          final bookings = snapshot.docs.map((doc) {
             return BookingModel.fromMap(doc.data(), doc.id);
           }).toList();
+
+          bookings.sort((a, b) {
+            return _bookingTime(b).compareTo(_bookingTime(a));
+          });
+
+          return bookings;
         });
   }
 
@@ -51,7 +59,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
             return RideModel.fromMap(doc.data(), doc.id);
           }).toList();
 
-          rides.sort((a, b) => a.departureTime.compareTo(b.departureTime));
+          rides.sort((a, b) {
+            return _rideTime(b).compareTo(_rideTime(a));
+          });
           return rides;
         });
   }
@@ -65,10 +75,43 @@ class _ActivityScreenState extends State<ActivityScreen> {
         .where('driverId', isEqualTo: userId)
         .snapshots()
         .map((snapshot) {
-          return snapshot.docs.map((doc) {
+          final bookings = snapshot.docs.map((doc) {
             return BookingModel.fromMap(doc.data(), doc.id);
           }).toList();
+
+          bookings.sort((a, b) {
+            return _bookingTime(b).compareTo(_bookingTime(a));
+          });
+
+          return bookings;
         });
+  }
+
+  DateTime _bookingTime(BookingModel booking) {
+    return booking.bookedAt ?? DateTime.fromMillisecondsSinceEpoch(0);
+  }
+
+  DateTime _rideTime(RideModel ride) {
+    return ride.createdAt?.toDate() ?? ride.departureTime.toDate();
+  }
+
+  DateTime _latestDriverActivityTime(
+    RideModel ride,
+    List<BookingModel> bookings,
+  ) {
+    final rideBookings = bookings.where((booking) {
+      return booking.rideId == ride.rideId;
+    }).toList();
+
+    if (rideBookings.isEmpty) {
+      return _rideTime(ride);
+    }
+
+    rideBookings.sort((a, b) {
+      return _bookingTime(b).compareTo(_bookingTime(a));
+    });
+
+    return _bookingTime(rideBookings.first);
   }
 
   Future<RideModel?> _fetchRide(String rideId) async {
@@ -108,9 +151,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
   String _displayStatus(String status) {
     switch (status.toLowerCase()) {
-      case 'accepted':
+      case 'confirmed':
         return 'Confirmed';
-      case 'rejected':
+      case 'declined':
         return 'Declined';
       default:
         return status.isEmpty ? 'Pending' : status;
@@ -119,10 +162,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
 
   Color _statusColor(String status) {
     switch (status.toLowerCase()) {
-      case 'accepted':
       case 'confirmed':
-        return AppColors.primary;
-      case 'rejected':
+        return Colors.greenAccent;
       case 'declined':
         return Colors.redAccent;
       default:
@@ -130,8 +171,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
   }
 
-  bool _isPendingRequest(BookingModel booking) {
-    return booking.status.toLowerCase() == 'pending';
+  void openChat(String passengerId) {
+    Navigator.pop(context);
+    Navigator.pushNamed(context, ChatScreen.id);
   }
 
   Future<void> _acceptBooking(BookingModel booking) async {
@@ -143,11 +185,19 @@ class _ActivityScreenState extends State<ActivityScreen> {
       );
 
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Booking accepted.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Booking confirmed.')),
+      );
     } catch (e) {
       if (!mounted) return;
+      final message = e.toString();
+      if (message == 'Cannot accept request. Ride is already full.') {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Cannot accept request. Ride is already full.')),
+        );
+        return;
+      }
+
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Could not accept booking: $e')));
@@ -159,9 +209,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
       await _bookingService.rejectBookingRequest(bookingId);
 
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Booking rejected.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Booking declined.')),
+      );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -175,7 +225,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        drawer: const Drawer(),
+        drawer: const AppDrawer(),
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -263,6 +313,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   driverName: ride?.driverName ?? 'Driver',
                   detailsText: _bookingDetailsText(booking),
                   statusColor: _statusColor(booking.status),
+                  onChatPressed: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(context, ChatScreen.id);
+                  },
                 );
               },
             );
@@ -310,17 +364,27 @@ class _ActivityScreenState extends State<ActivityScreen> {
             }
 
             final bookings = bookingSnapshot.data ?? [];
+            final sortedRides = [...rides];
+
+            sortedRides.sort((a, b) {
+              final bTime = _latestDriverActivityTime(b, bookings);
+              final aTime = _latestDriverActivityTime(a, bookings);
+              return bTime.compareTo(aTime);
+            });
 
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-              itemCount: rides.length,
+              itemCount: sortedRides.length,
               separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
-                final ride = rides[index];
-                final pendingBookings = bookings.where((booking) {
-                  return booking.rideId == ride.rideId &&
-                      _isPendingRequest(booking);
+                final ride = sortedRides[index];
+                final activeBookings = bookings.where((booking) {
+                  return booking.rideId == ride.rideId && booking.status.toLowerCase() != 'declined';
                 }).toList();
+
+                activeBookings.sort((a, b) {
+                  return _bookingTime(b).compareTo(_bookingTime(a));
+                });
 
                 return DriverRideCard(
                   origin: ride.leavingFrom,
@@ -328,7 +392,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   timeText: _rideTimeText(ride),
                   totalSeats: ride.seatsOffered,
                   seatsRemaining: ride.seatsRemaining,
-                  requestList: pendingBookings.map((booking) {
+                  requestList: activeBookings.map((booking) {
                     return _buildDriverRequestTile(booking);
                   }).toList(),
                 );
@@ -350,12 +414,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
         return DriverRequestTile(
           passengerName: passengerName,
           seatsRequested: '${booking.seatsBooked} $seatWord',
+          status: booking.status,
           onAccept: () {
             _acceptBooking(booking);
           },
           onReject: () {
             _rejectBooking(booking.bookingId);
           },
+          onChat: () => openChat(booking.passengerId),
         );
       },
     );

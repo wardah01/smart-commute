@@ -10,6 +10,7 @@ import 'package:smart_commute/utils/app_loader.dart';
 import 'package:smart_commute/utils/date_time_helper.dart';
 import 'package:smart_commute/utils/simple_label_style.dart';
 import 'package:smart_commute/utils/validators.dart';
+import 'package:smart_commute/widgets/app_drawer.dart';
 import 'package:smart_commute/widgets/custom_button.dart';
 import 'package:smart_commute/widgets/post_ride_no_vehicle_banner.dart';
 import 'package:smart_commute/widgets/post_ride_vehicle_selector.dart';
@@ -103,7 +104,10 @@ class _PostRideScreenState extends State<PostRideScreen> {
       // Fetch current user's name to denormalize into the ride doc
       String driverName = 'Driver';
       try {
-        final doc = await FirebaseFirestore.instance.collection('users').doc(driverId).get();
+        final doc = await FirebaseFirestore.instance
+            .collection('users')
+            .doc(driverId)
+            .get();
         final data = doc.data();
         final first = (data?['firstName'] ?? '').toString().trim();
         final last = (data?['lastName'] ?? '').toString().trim();
@@ -129,7 +133,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text("Journey Published Successfully!")),
         );
-        Navigator.pop(context);
+      
       }
     } catch (e) {
       if (mounted) {
@@ -257,7 +261,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
     String? activeVehicleId;
 
     return Scaffold(
-      drawer: const Drawer(),
+      drawer: const AppDrawer(),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -335,10 +339,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
 
                 SizedBox(height: 15),
 
-                const Text(
-                  "LEAVING FROM",
-                  style: simpleLabelStyle,
-                ),
+                const Text("LEAVING FROM", style: simpleLabelStyle),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _leavingFromController,
@@ -354,10 +355,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
 
                 const SizedBox(height: 15),
 
-                const Text(
-                  "STOPOVERS (OPTIONAL)",
-                  style: simpleLabelStyle,
-                ),
+                const Text("STOPOVERS (OPTIONAL)", style: simpleLabelStyle),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _stopoversController,
@@ -376,10 +374,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
 
                 SizedBox(height: 15),
 
-                const Text(
-                  "GOING TO",
-                  style: simpleLabelStyle,
-                ),
+                const Text("GOING TO", style: simpleLabelStyle),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _goingToController,
@@ -400,10 +395,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            "DATE",
-                            style: simpleLabelStyle,
-                          ),
+                          const Text("DATE", style: simpleLabelStyle),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _dateController,
@@ -433,10 +425,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
-                            "TIME",
-                            style: simpleLabelStyle,
-                          ),
+                          const Text("TIME", style: simpleLabelStyle),
                           const SizedBox(height: 6),
                           TextFormField(
                             controller: _timeController,
@@ -461,10 +450,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
                   ],
                 ),
                 SizedBox(height: 15),
-                const Text(
-                  "PRICE PER PASSENGER",
-                  style: simpleLabelStyle,
-                ),
+                const Text("PRICE PER PASSENGER", style: simpleLabelStyle),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _priceController,
@@ -478,10 +464,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
                   validator: Validators.validatePrice,
                 ),
                 SizedBox(height: 15),
-                const Text(
-                  "SEATS AVAILABLE",
-                  style: simpleLabelStyle,
-                ),
+                const Text("SEATS AVAILABLE", style: simpleLabelStyle),
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _seatsController,

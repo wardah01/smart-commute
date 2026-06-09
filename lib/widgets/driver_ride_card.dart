@@ -135,19 +135,29 @@ class DriverRideCard extends StatelessWidget {
 class DriverRequestTile extends StatelessWidget {
   final String passengerName;
   final String seatsRequested;
+  final String status;
   final VoidCallback onAccept;
   final VoidCallback onReject;
+  final VoidCallback? onChat;
 
   const DriverRequestTile({
     super.key,
     required this.passengerName,
     required this.seatsRequested,
+    required this.status,
     required this.onAccept,
     required this.onReject,
+    this.onChat,
   });
 
   @override
   Widget build(BuildContext context) {
+    if (status.toLowerCase() == 'declined') {
+      return const SizedBox.shrink();
+    }
+
+    final isConfirmed = status.toLowerCase() == 'confirmed';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
@@ -179,7 +189,7 @@ class DriverRequestTile extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '$seatsRequested requested',
+                  isConfirmed ? 'Confirmed Passenger' : '$seatsRequested requested',
                   style: const TextStyle(
                     color: AppColors.textDarkMuted,
                     fontSize: 12,
@@ -190,17 +200,24 @@ class DriverRequestTile extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          _RequestIconButton(
-            icon: Icons.check,
-            color: Colors.greenAccent,
-            onPressed: onAccept,
-          ),
-          const SizedBox(width: 8),
-          _RequestIconButton(
-            icon: Icons.close,
-            color: Colors.redAccent,
-            onPressed: onReject,
-          ),
+          if (isConfirmed)
+            IconButton(
+              icon: const Icon(Icons.chat_bubble_outline, color: AppColors.primary),
+              onPressed: onChat,
+            )
+          else ...[
+            _RequestIconButton(
+              icon: Icons.check,
+              color: Colors.greenAccent,
+              onPressed: onAccept,
+            ),
+            const SizedBox(width: 8),
+            _RequestIconButton(
+              icon: Icons.close,
+              color: Colors.redAccent,
+              onPressed: onReject,
+            ),
+          ],
         ],
       ),
     );

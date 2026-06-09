@@ -27,103 +27,84 @@ class PassengerBookingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final normalizedStatus = status.toLowerCase();
-    final isConfirmed = normalizedStatus == 'confirmed';
-    final isDeclined = normalizedStatus == 'declined';
+    final bool isConfirmed = status.toLowerCase() == 'confirmed';
+    final bool isDeclined = status.toLowerCase() == 'declined';
 
     return Card(
       color: AppColors.surfaceDark,
       elevation: 0,
-      clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Row 1: Route & Status Badge
             Row(
               children: [
-                const CircleAvatar(
-                  radius: 22,
-                  backgroundColor: AppColors.backgroundDark,
-                  child: Icon(
-                    Icons.person,
-                    color: AppColors.textDarkMuted,
-                    size: 24,
+                Text(origin, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textDark)),
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 6.0),
+                  child: Icon(Icons.arrow_forward, size: 16, color: AppColors.textDarkMuted),
+                ),
+                Text(destination, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textDark)),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(4),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _RouteText(origin: origin, destination: destination),
-                ),
-                const SizedBox(width: 12),
-                _StatusPill(text: status.toUpperCase(), color: statusColor),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Icon(
-                  Icons.schedule,
-                  color: AppColors.textDarkMuted,
-                  size: 18,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
                   child: Text(
-                    timeText,
-                    style: const TextStyle(
-                      color: AppColors.textDark,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    overflow: TextOverflow.ellipsis,
+                    status.toUpperCase(),
+                    style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],
             ),
-            const Divider(height: 28, color: AppColors.borderDark),
+            const SizedBox(height: 4),
+            Text(timeText, style: const TextStyle(color: AppColors.textDarkMuted, fontSize: 12)),
+            
+            const Divider(height: 24, color: Colors.white10),
+
+            // Row 2: Driver Meta Data
             Row(
               children: [
                 const CircleAvatar(
-                  radius: 18,
+                  radius: 20,
                   backgroundColor: AppColors.backgroundDark,
-                  child: Icon(
-                    Icons.directions_car,
-                    color: AppColors.textDarkMuted,
-                    size: 18,
-                  ),
+                  child: Icon(Icons.person, color: AppColors.textDarkMuted),
                 ),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        driverName,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                          color: AppColors.textDark,
-                        ),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        detailsText,
-                        style: const TextStyle(
-                          color: AppColors.textDarkMuted,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(driverName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textDark)),
+                    const SizedBox(height: 2),
+                    Text(detailsText, style: const TextStyle(color: AppColors.textDarkMuted, fontSize: 13)),
+                  ],
                 ),
               ],
             ),
-            if (!isDeclined) ...[
-              const SizedBox(height: 16),
+            
+            const SizedBox(height: 16),
+
+            // Row 3: Action Controls
+            if (isDeclined)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.02),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: const Text(
+                  "This booking is no longer available",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white38, fontSize: 12),
+                ),
+              )
+            else
               Row(
                 children: [
                   if (isConfirmed) ...[
@@ -131,18 +112,12 @@ class PassengerBookingCard extends StatelessWidget {
                       child: ElevatedButton.icon(
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
-                          foregroundColor: AppColors.textDark,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                         ),
                         onPressed: onChatPressed,
-                        icon: const Icon(Icons.chat_bubble_outline, size: 17),
-                        label: const Text(
-                          'Chat',
-                          style: TextStyle(fontWeight: FontWeight.w700),
-                        ),
+                        icon: const Icon(Icons.chat, size: 16),
+                        label: const Text("Chat", style: TextStyle(fontWeight: FontWeight.bold)),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -151,96 +126,16 @@ class PassengerBookingCard extends StatelessWidget {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textDarkMuted,
-                        side: const BorderSide(color: AppColors.borderDark),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                        side: const BorderSide(color: Colors.white24),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                       ),
                       onPressed: onCancelPressed,
-                      child: Text(
-                        isConfirmed ? 'Cancel' : 'Cancel Booking',
-                        style: const TextStyle(fontWeight: FontWeight.w700),
-                      ),
+                      child: Text(isConfirmed ? "Cancel" : "Cancel Booking", style: const TextStyle(fontWeight: FontWeight.bold)),
                     ),
                   ),
                 ],
               ),
-            ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RouteText extends StatelessWidget {
-  final String origin;
-  final String destination;
-
-  const _RouteText({required this.origin, required this.destination});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          origin,
-          style: const TextStyle(
-            color: AppColors.textDark,
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-          ),
-          overflow: TextOverflow.ellipsis,
-        ),
-        const SizedBox(height: 4),
-        Row(
-          children: [
-            const Icon(
-              Icons.arrow_downward,
-              color: AppColors.textDarkMuted,
-              size: 14,
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Text(
-                destination,
-                style: const TextStyle(
-                  color: AppColors.textDarkMuted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _StatusPill extends StatelessWidget {
-  final String text;
-  final Color color;
-
-  const _StatusPill({required this.text, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.3)),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: color,
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
         ),
       ),
     );

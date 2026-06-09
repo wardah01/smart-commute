@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_commute/models/ride_model.dart';
@@ -9,6 +10,7 @@ import 'package:smart_commute/theme/app_colors.dart';
 import 'package:smart_commute/utils/app_loader.dart';
 import 'package:smart_commute/utils/simple_label_style.dart';
 import 'package:smart_commute/utils/validators.dart';
+import 'package:smart_commute/widgets/app_drawer.dart';
 
 class SearchRideScreen extends StatefulWidget {
   static const String id = 'search_ride_screen';
@@ -141,7 +143,6 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
       _hasSearched = true;
     });
 
-    
     _saveToSearchHistory(origin, destination);
 
     try {
@@ -152,8 +153,10 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
 
       if (!mounted) return;
 
+      final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+
       setState(() {
-        _searchResults = results;
+        _searchResults = results.where((ride) => ride.driverId != currentUserId).toList();
       });
     } catch (e) {
       if (mounted) {
@@ -176,7 +179,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      drawer: const Drawer(),
+      drawer: const AppDrawer(),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,

@@ -1,6 +1,15 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:smart_commute/models/booking_model.dart';
 
+class BookingAcceptanceException implements Exception {
+  final String message;
+
+  BookingAcceptanceException(this.message);
+
+  @override
+  String toString() => message;
+}
+
 class BookingService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
 
@@ -21,29 +30,43 @@ class BookingService {
 
     try {
       await _db.runTransaction((transaction) async {
-        // Step A: Get the latest, freshest snapshot of the ride directly from the server
-        DocumentSnapshot rideSnapshot = await transaction.get(rideRef);
+        final DocumentSnapshot bookingSnapshot = await transaction.get(bookingRef);
+        final DocumentSnapshot rideSnapshot = await transaction.get(rideRef);
+
+        if (!bookingSnapshot.exists) {
+          throw BookingAcceptanceException('This booking request no longer exists.');
+        }
         
         if (!rideSnapshot.exists) {
-          throw Exception("This ride listing no longer exists.");
+          throw BookingAcceptanceException('This ride listing no longer exists.');
+        }
+
+        final bookingData = bookingSnapshot.data() as Map<String, dynamic>;
+        final currentStatus = (bookingData['status'] ?? '').toString().toLowerCase();
+        if (currentStatus != 'pending') {
+          throw BookingAcceptanceException('This request is no longer pending.');
         }
 
         // Step B: Extract the current remaining seats safely
-        int currentSeatsLeft = rideSnapshot['seatsRemaining'] ?? 0;
+        final int currentSeatsLeft = (rideSnapshot['seatsRemaining'] as num?)?.toInt() ?? 0;
 
         // Step C: Check if there are still enough seats available
         if (currentSeatsLeft < seatsRequested) {
-          throw Exception("Cannot accept request. Not enough seats remaining!");
+          throw BookingAcceptanceException('Cannot accept request. Ride is already full.');
         }
 
         // Step D: Calculate new seat count
-        int updatedSeats = currentSeatsLeft - seatsRequested;
+        final int updatedSeats = currentSeatsLeft - seatsRequested;
 
         // Step E: Execute atomic updates simultaneously
-        transaction.update(bookingRef, {'status': 'accepted'});
+        transaction.update(bookingRef, {'status': 'confirmed'});
         transaction.update(rideRef, {'seatsRemaining': updatedSeats});
       });
     } catch (e) {
+      if (e is BookingAcceptanceException) {
+        rethrow;
+      }
+
       throw Exception('Transaction failed: ${e.toString()}');
     }
   }
@@ -52,7 +75,7 @@ class BookingService {
   Future<void> rejectBookingRequest(String bookingId) async {
     try {
       await _db.collection('bookings').doc(bookingId).update({
-        'status': 'rejected',
+        'status': 'declined',
       });
     } catch (e) {
       throw Exception('Failed to reject booking request: $e');

@@ -7,7 +7,7 @@ class BookingModel {
   final String goingTo;       // Destination of the ride at booking time
   final String passengerId;    // The UID of the person booking
   final String driverId;       // The UID of the driver offering the ride
-  final String status;         // 'pending', 'accepted', 'rejected', or 'completed'
+  final String status;         // 'pending', 'confirmed', 'declined', or 'completed'
   final int seatsBooked;       // Number of seats the passenger chose
   final double totalPrice;     // The summed up fare (Price per seat * Seats)
   final DateTime? bookedAt;     // Nullable because Firestore assigns it on the server side
@@ -34,7 +34,7 @@ class BookingModel {
       goingTo: data['goingTo'] ?? '',
       passengerId: data['passengerId'] ?? '',
       driverId: data['driverId'] ?? '',
-      status: data['status'] ?? 'pending', // CHANGED: Defaults to pending request
+      status: data['status'] ?? 'pending',
       seatsBooked: data['seatsBooked'] ?? 1,
       totalPrice: (data['totalPrice'] ?? 0.0).toDouble(),
       bookedAt: data['bookedAt'] != null 
@@ -51,7 +51,7 @@ class BookingModel {
       'goingTo': goingTo,
       'passengerId': passengerId,
       'driverId': driverId,
-      'status': status, // Will be passed as 'pending' initially
+      'status': status,
       'seatsBooked': seatsBooked,
       'totalPrice': totalPrice,
       'bookedAt': FieldValue.serverTimestamp(), // Overwrites with exact server time
