@@ -10,6 +10,7 @@ import 'package:smart_commute/utils/app_loader.dart';
 import 'package:smart_commute/widgets/app_drawer.dart';
 import 'package:smart_commute/widgets/driver_ride_card.dart';
 import 'package:smart_commute/widgets/passenger_booking_card.dart';
+import 'package:smart_commute/widgets/passenger_request_tile.dart';
 
 class ActivityScreen extends StatefulWidget {
   static const String id = 'activity_screen';
@@ -326,6 +327,26 @@ class _ActivityScreenState extends State<ActivityScreen> {
     );
   }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   Widget _buildDriverActivityView() {
     return StreamBuilder<List<RideModel>>(
       stream: _driverRidesStream(),
@@ -391,9 +412,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   destination: ride.goingTo,
                   timeText: _rideTimeText(ride),
                   totalSeats: ride.seatsOffered,
+                  ride: ride, 
                   seatsRemaining: ride.seatsRemaining,
                   requestList: activeBookings.map((booking) {
-                    return _buildDriverRequestTile(booking);
+                    return _buildDriverRequestTile(booking,ride);
                   }).toList(),
                 );
               },
@@ -404,17 +426,18 @@ class _ActivityScreenState extends State<ActivityScreen> {
     );
   }
 
-  Widget _buildDriverRequestTile(BookingModel booking) {
+  Widget _buildDriverRequestTile(BookingModel booking,RideModel ride) {
     return FutureBuilder<String>(
       future: _fetchUserName(booking.passengerId),
       builder: (context, snapshot) {
         final passengerName = snapshot.data ?? 'Passenger';
         final seatWord = booking.seatsBooked == 1 ? 'seat' : 'seats';
 
-        return DriverRequestTile(
+        return PassengerRequestTile(
           passengerName: passengerName,
           seatsRequested: '${booking.seatsBooked} $seatWord',
           status: booking.status,
+          ride: ride,
           onAccept: () {
             _acceptBooking(booking);
           },

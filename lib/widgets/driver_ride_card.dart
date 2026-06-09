@@ -1,5 +1,8 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:smart_commute/models/ride_model.dart';
 import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/widgets/seats_info_pill.dart';
 
 class DriverRideCard extends StatelessWidget {
   final String origin;
@@ -8,6 +11,7 @@ class DriverRideCard extends StatelessWidget {
   final int totalSeats;
   final int seatsRemaining;
   final List<Widget> requestList;
+  final RideModel ride;
 
   const DriverRideCard({
     super.key,
@@ -17,6 +21,7 @@ class DriverRideCard extends StatelessWidget {
     required this.totalSeats,
     required this.seatsRemaining,
     required this.requestList,
+    required this.ride,
   });
 
   @override
@@ -52,7 +57,7 @@ class DriverRideCard extends StatelessWidget {
                   child: _RouteText(origin: origin, destination: destination),
                 ),
                 const SizedBox(width: 12),
-                _InfoPill(
+                InfoPill(
                   text: '$seatsRemaining/$totalSeats seats',
                   icon: Icons.event_seat,
                 ),
@@ -125,100 +130,87 @@ class DriverRideCard extends StatelessWidget {
               )
             else
               Column(children: requestList),
+
+        
+            const SizedBox(height: 16),
+            if (ride.rideStatus.toLowerCase() == 'started') ...[
+              // Red FINISH RIDE pill
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFEF4444), // Red pill
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  ),
+                  onPressed: () async {
+                    await FirebaseFirestore.instance
+                        .collection('rides')
+                        .doc(ride.rideId)
+                        .update({'status': 'completed'}); // Updates 'status' on backend
+                  },
+                  child: const Text(
+                    'FINISH RIDE',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+              ),
+            ] else if (ride.rideStatus.toLowerCase() == 'completed') ...[
+              // Grey Trip Completed container
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                decoration: BoxDecoration(
+                  color: Colors.grey.withOpacity(0.12),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: const Text(
+                  'Trip Completed',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 15,
+                  ),
+                ),
+              ),
+            ] else ...[
+              // Green START RIDE pill (for 'available', 'active', or any other status)
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF22C55E), // Green pill
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  ),
+                  onPressed: () async {
+                    await FirebaseFirestore.instance
+                        .collection('rides')
+                        .doc(ride.rideId)
+                        .update({'status': 'started'}); // Updates 'status' on backend
+                  },
+                  child: const Text(
+                    'START RIDE',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+
+
+
+
           ],
         ),
-      ),
-    );
-  }
-}
-
-class DriverRequestTile extends StatelessWidget {
-  final String passengerName;
-  final String seatsRequested;
-  final String status;
-  final VoidCallback onAccept;
-  final VoidCallback onReject;
-  final VoidCallback? onChat;
-
-  const DriverRequestTile({
-    super.key,
-    required this.passengerName,
-    required this.seatsRequested,
-    required this.status,
-    required this.onAccept,
-    required this.onReject,
-    this.onChat,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    if (status.toLowerCase() == 'declined') {
-      return const SizedBox.shrink();
-    }
-
-    final isConfirmed = status.toLowerCase() == 'confirmed';
-
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.backgroundDark.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: AppColors.borderDark),
-      ),
-      child: Row(
-        children: [
-          const CircleAvatar(
-            radius: 18,
-            backgroundColor: AppColors.surfaceDark,
-            child: Icon(Icons.person, size: 18, color: AppColors.textDarkMuted),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  passengerName,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                    color: AppColors.textDark,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  isConfirmed ? 'Confirmed Passenger' : '$seatsRequested requested',
-                  style: const TextStyle(
-                    color: AppColors.textDarkMuted,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          if (isConfirmed)
-            IconButton(
-              icon: const Icon(Icons.chat_bubble_outline, color: AppColors.primary),
-              onPressed: onChat,
-            )
-          else ...[
-            _RequestIconButton(
-              icon: Icons.check,
-              color: Colors.greenAccent,
-              onPressed: onAccept,
-            ),
-            const SizedBox(width: 8),
-            _RequestIconButton(
-              icon: Icons.close,
-              color: Colors.redAccent,
-              onPressed: onReject,
-            ),
-          ],
-        ],
       ),
     );
   }
@@ -267,73 +259,6 @@ class _RouteText extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _InfoPill extends StatelessWidget {
-  final String text;
-  final IconData icon;
-
-  const _InfoPill({required this.text, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: 0.15),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: AppColors.primary, size: 15),
-          const SizedBox(width: 5),
-          Text(
-            text,
-            style: const TextStyle(
-              color: AppColors.primary,
-              fontWeight: FontWeight.w700,
-              fontSize: 13,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RequestIconButton extends StatelessWidget {
-  final IconData icon;
-  final Color color;
-  final VoidCallback onPressed;
-
-  const _RequestIconButton({
-    required this.icon,
-    required this.color,
-    required this.onPressed,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 38,
-      width: 38,
-      child: IconButton(
-        style: IconButton.styleFrom(
-          backgroundColor: color.withValues(alpha: 0.12),
-          foregroundColor: color,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: BorderSide(color: color.withValues(alpha: 0.35)),
-          ),
-        ),
-        padding: EdgeInsets.zero,
-        icon: Icon(icon, size: 20),
-        onPressed: onPressed,
-      ),
     );
   }
 }

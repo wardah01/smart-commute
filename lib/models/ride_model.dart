@@ -76,7 +76,7 @@ class RideModel {
       seatsOffered: map['seatsOffered'] ?? 0,
       seatsRemaining: map['seatsRemaining'] ?? 0,
       bookedUserIds: List<String>.from(map['bookedUserIds'] ?? const []),
-      rideStatus: map['rideStatus'] ?? 'available',
+   rideStatus: map['status'] ?? map['rideStatus'] ?? 'available',
       notes: map['notes'] ?? '',
       departureTime: map['departureTime'] as Timestamp,
       createdAt: map['createdAt'] as Timestamp?,
