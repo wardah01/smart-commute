@@ -28,7 +28,7 @@ class Validators {
       return 'Phone number is required';
     }
 
-    if (value.length < 10) {
+    if (value.length < 11) {
       return 'Enter a valid phone number';
     }
     return null;

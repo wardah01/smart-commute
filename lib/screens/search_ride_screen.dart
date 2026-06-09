@@ -116,13 +116,13 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
       title: Text(
         title,
         style: const TextStyle(
-          color: Colors.white,
+          color: AppColors.textDark,
           fontWeight: FontWeight.bold,
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: const TextStyle(color: Colors.grey, fontSize: 13),
+        style: const TextStyle(color: AppColors.textDarkMuted, fontSize: 13),
       ),
     );
   }
@@ -187,7 +187,10 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_none, color: Colors.white70),
+            icon: const Icon(
+              Icons.notifications_none,
+              color: AppColors.textDarkMuted,
+            ),
             onPressed: () {},
           ),
           const SizedBox(width: 8),

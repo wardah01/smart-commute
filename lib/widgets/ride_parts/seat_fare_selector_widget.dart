@@ -5,11 +5,13 @@ import 'package:smart_commute/utils/simple_label_style.dart';
 class SeatCounterCard extends StatefulWidget {
   final int maxSeats;
   final double farePerSeat;
+  final ValueChanged<int>? onChanged;
 
   const SeatCounterCard({
     super.key,
     required this.maxSeats,
     required this.farePerSeat,
+    this.onChanged,
   });
 
   @override
@@ -23,12 +25,14 @@ class _SeatCounterCardState extends State<SeatCounterCard> {
   void initState() {
     super.initState();
     seatCount = widget.maxSeats > 0 ? 1 : 0;
+    widget.onChanged?.call(seatCount);
   }
 
   void addSeat() {
     if (seatCount < widget.maxSeats) {
       setState(() {
         seatCount++;
+        widget.onChanged?.call(seatCount);
       });
     }
   }
@@ -37,6 +41,7 @@ class _SeatCounterCardState extends State<SeatCounterCard> {
     if (seatCount > 1) {
       setState(() {
         seatCount--;
+        widget.onChanged?.call(seatCount);
       });
     }
   }
@@ -54,7 +59,7 @@ class _SeatCounterCardState extends State<SeatCounterCard> {
       decoration: BoxDecoration(
         color: AppColors.backgroundDark.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.45)),
+          border: Border.all(color: AppColors.overlayDark),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -70,9 +75,9 @@ class _SeatCounterCardState extends State<SeatCounterCard> {
                   width: 120, // Slimmer width
                   height: 40, // More compact height
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.05),
+                    color: AppColors.overlayDarkSoft,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: Colors.white.withOpacity(0.1)),
+                    border: Border.all(color: AppColors.overlayDark),
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -85,7 +90,7 @@ class _SeatCounterCardState extends State<SeatCounterCard> {
                       Text(
                         seatCount.toString(),
                         style: const TextStyle(
-                          color: Colors.white,
+                          color: AppColors.textDark,
                           fontSize: 18,
                           fontWeight: FontWeight.w700,
                         ),
@@ -104,7 +109,7 @@ class _SeatCounterCardState extends State<SeatCounterCard> {
                       ? '${widget.maxSeats} seat${widget.maxSeats == 1 ? '' : 's'} available'
                       : 'No seats available',
                   style: const TextStyle(
-                    color: Colors.white38,
+                    color: AppColors.textDarkHint,
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
                   ),
@@ -122,7 +127,7 @@ class _SeatCounterCardState extends State<SeatCounterCard> {
                 const Text(
                   'TOTAL FARE',
                   style: TextStyle(
-                    color: Colors.white54,
+                    color: AppColors.textDarkSoft,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
@@ -148,7 +153,7 @@ class _SeatCounterCardState extends State<SeatCounterCard> {
                   child: Text(
                     'PKR ${widget.farePerSeat.toStringAsFixed(0)} × $seatCount',
                     style: const TextStyle(
-                      color: Colors.white38,
+                      color: AppColors.textDarkHint,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -183,7 +188,7 @@ class _StepButton extends StatelessWidget {
       icon: Icon(
         icon,
         size: 20,
-        color: enabled ? AppColors.primary : Colors.white24,
+        color: enabled ? AppColors.primary : AppColors.overlayDark,
       ),
     );
   }

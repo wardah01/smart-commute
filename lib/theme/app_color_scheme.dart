@@ -6,8 +6,8 @@ class AppColorScheme {
     primary: AppColors.primary,
     secondary: AppColors.secondary,
     surface: AppColors.surfaceDark,
-    onPrimary: Colors.black,
-    onSecondary: Colors.black,
+    onPrimary: AppColors.accentOnLight,
+    onSecondary: AppColors.accentOnLight,
     onSurface: AppColors.textDarkMuted,
   );
 }

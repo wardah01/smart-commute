@@ -48,7 +48,7 @@ class VehicleColorPicker extends StatelessWidget {
                       border: Border.all(
                         color: isSelected
                             ? AppColors.primary
-                            : Colors.white.withOpacity(0.1),
+                            : AppColors.overlayDarkSoft,
                         width: isSelected ? 2 : 1,
                       ),
                     ),
@@ -56,8 +56,8 @@ class VehicleColorPicker extends StatelessWidget {
                         ? Icon(
                             Icons.check,
                             color: entry.key == "Frost White"
-                                ? Colors.black
-                                : Colors.white,
+                                ? AppColors.accentOnLight
+                                : AppColors.textDark,
                             size: 20,
                           )
                         : null,
@@ -69,8 +69,8 @@ class VehicleColorPicker extends StatelessWidget {
                       fontFamily: 'Manrope', // Editorial Clarity
                       fontSize: 10,
                       color: isSelected
-                          ? const Color(0xFFD5BAFF)
-                          : const Color(0xFFCBC4D0),
+                        ? AppColors.primary
+                        : AppColors.textDarkSoft,
                       fontWeight: isSelected
                           ? FontWeight.bold
                           : FontWeight.normal,

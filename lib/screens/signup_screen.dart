@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:smart_commute/screens/home_screen.dart';
@@ -77,6 +78,7 @@ class _SignupScreenState extends State<SignupScreen> {
           );
         }
       } catch (e) {
+        if (!mounted) return;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text("Error: ${e.toString()}")));
@@ -125,7 +127,7 @@ class _SignupScreenState extends State<SignupScreen> {
         AndroidUiSettings(
           toolbarTitle: 'Crop Profile Picture',
           toolbarColor: AppColors.surfaceDark,
-          toolbarWidgetColor: Colors.white,
+          toolbarWidgetColor: AppColors.textDark,
           initAspectRatio: CropAspectRatioPreset.square,
           lockAspectRatio: true, // This ensures they can only crop a square
         ),
@@ -207,14 +209,14 @@ class _SignupScreenState extends State<SignupScreen> {
                                     color: AppColors.primary,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: Colors.white,
+                                      color: AppColors.textDark,
                                       width: 2,
                                     ),
                                   ),
                                   child: const Icon(
                                     Icons.camera_alt,
                                     size: 20,
-                                    color: Colors.white,
+                                    color: AppColors.textDark,
                                   ),
                                 ),
                               ),
@@ -260,7 +262,7 @@ class _SignupScreenState extends State<SignupScreen> {
                                 _isObscure
                                     ? Icons.visibility_off
                                     : Icons.visibility,
-                                color: Colors.white60,
+                                color: AppColors.textDarkMuted,
                               ),
                               onPressed: () {
                                 setState(() {
@@ -273,6 +275,10 @@ class _SignupScreenState extends State<SignupScreen> {
                         const SizedBox(height: 16),
                         TextFormField(
                           controller: _phoneController,
+                          keyboardType: TextInputType.phone,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
                           validator: Validators.validatePhone,
                           decoration: InputDecoration(hintText: 'Phone'),
                         ),
@@ -320,7 +326,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             Text(
                               "Gender Identity",
                               style: TextStyle(
-                                color: Colors.white38,
+                                color: AppColors.textDarkHint,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -335,9 +341,11 @@ class _SignupScreenState extends State<SignupScreen> {
                                   ),
 
                                   selectedBackgroundColor: AppColors.primary,
-                                  selectedForegroundColor: Colors.white,
-                                  foregroundColor: Colors.white38,
-                                  side: BorderSide(color: Colors.white10),
+                                  selectedForegroundColor: AppColors.textDark,
+                                  foregroundColor: AppColors.textDarkHint,
+                                  side: BorderSide(
+                                    color: AppColors.overlayDarkSoft,
+                                  ),
                                   backgroundColor: AppColors.surfaceDark,
                                 ),
                                 segments: const [

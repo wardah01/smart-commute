@@ -85,7 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     suffixIcon: IconButton(
                       icon: Icon(
                         _isObscure ? Icons.visibility_off : Icons.visibility,
-                        color: Colors.white60,
+                        color: AppColors.textDarkMuted,
                       ),
                       onPressed: () {
                         setState(() {

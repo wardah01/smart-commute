@@ -36,15 +36,13 @@ class VehicleTypeCard extends StatelessWidget {
             Icon(
               icon,
               size: 28,
-              color: isSelected ? AppColors.secondary : const Color(0xFFCBC4D0),
+              color: isSelected ? AppColors.textDark : AppColors.textDarkSoft,
             ),
             const SizedBox(height: 8),
             Text(
               label,
               style: TextStyle(
-                color: isSelected
-                    ? AppColors.secondary
-                    : const Color(0xFFE7E0E9),
+                color: isSelected ? AppColors.textDark : AppColors.textDarkMuted,
                 fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
               ),
             ),

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:smart_commute/models/booking_model.dart';
 import 'package:smart_commute/services/vehicle_service.dart';
+import 'package:smart_commute/services/booking_service.dart';
+import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/widgets/ride_parts/stopovers_widget.dart';
 import 'package:smart_commute/widgets/ride_parts/vehicle_info_widget.dart';
 import 'package:smart_commute/widgets/ride_parts/driver_note_widget.dart';
@@ -9,7 +12,6 @@ import 'package:smart_commute/models/vehicle_model.dart';
 import 'package:smart_commute/screens/chat_screen.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 import 'package:smart_commute/utils/app_loader.dart';
-import 'package:smart_commute/utils/simple_label_style.dart';
 import 'package:smart_commute/widgets/custom_button.dart';
 
 class RideTile extends StatefulWidget {
@@ -28,6 +30,7 @@ class RideTile extends StatefulWidget {
 
 class _RideTileState extends State<RideTile> {
   late final Future<VehicleModel?> _vehicleFuture;
+  int _selectedSeats = 1;
 
   @override
   void initState() {
@@ -36,6 +39,28 @@ class _RideTileState extends State<RideTile> {
   }
 
   @override
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   Widget build(BuildContext context) {
     final driverName = widget.ride.driverName.isNotEmpty
         ? widget.ride.driverName
@@ -78,7 +103,7 @@ class _RideTileState extends State<RideTile> {
                         backgroundColor: AppColors.backgroundDark,
                         child: const Icon(
                           Icons.person,
-                          color: AppColors.secondary,
+                          color: AppColors.textDarkMuted,
                           size: 24,
                         ),
                       ),
@@ -90,7 +115,7 @@ class _RideTileState extends State<RideTile> {
                             Text(
                               driverName,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: AppColors.textDark,
                                 fontWeight: FontWeight.w700,
                                 fontSize: 16,
                               ),
@@ -107,10 +132,10 @@ class _RideTileState extends State<RideTile> {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withOpacity(0.15),
+                    color: AppColors.primary.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: AppColors.primary.withOpacity(0.3),
+                      color: AppColors.primary.withValues(alpha: 0.3),
                       width: 1,
                     ),
                   ),
@@ -132,7 +157,7 @@ class _RideTileState extends State<RideTile> {
                 Text(
                   widget.ride.time,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textDark,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -142,7 +167,7 @@ class _RideTileState extends State<RideTile> {
                   child: Text(
                     '···',
                     style: TextStyle(
-                      color: Colors.white54,
+                      color: AppColors.textDarkSoft,
                       fontSize: 16,
                     ),
                   ),
@@ -150,7 +175,7 @@ class _RideTileState extends State<RideTile> {
                 Text(
                   widget.ride.date,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: AppColors.textDark,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
                   ),
@@ -163,12 +188,16 @@ class _RideTileState extends State<RideTile> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.event_seat, color: Colors.white70, size: 18),
+                    const Icon(
+                      Icons.event_seat,
+                      color: AppColors.textDarkMuted,
+                      size: 18,
+                    ),
                     const SizedBox(width: 6),
                     Text(
-                      '${widget.ride.seatsAvailable} seat${widget.ride.seatsAvailable > 1 ? 's' : ''} left',
+                      '${widget.ride.seatsRemaining} seat${widget.ride.seatsRemaining > 1 ? 's' : ''} left',
                       style: const TextStyle(
-                        color: Colors.white70,
+                        color: AppColors.textDarkMuted,
                         fontSize: 13,
                         fontWeight: FontWeight.w600,
                       ),
@@ -218,8 +247,11 @@ class _RideTileState extends State<RideTile> {
           ],
           const SizedBox(height: 16),
           SeatCounterCard(
-            maxSeats: widget.ride.seatsAvailable,
+            maxSeats: widget.ride.seatsRemaining,
             farePerSeat: widget.ride.pricePerPassenger,
+            onChanged: (value) {
+              _selectedSeats = value;
+            },
           ),
           const SizedBox(height: 16),
           SizedBox(
@@ -241,7 +273,9 @@ class _RideTileState extends State<RideTile> {
             width: double.infinity,
             child: CustomButton(
               text: 'BOOK RIDE',
-              onPressed: widget.onBookRide ?? () {},
+              onPressed: _bookRide,
+              
+            
             ),
           ),
         ],
@@ -249,6 +283,55 @@ class _RideTileState extends State<RideTile> {
     );
   }
 
+  Future<void> _bookRide() async {
+    final passengerId = AuthService().getCurrentUserId();
+    if (passengerId == null || passengerId.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please log in to book a ride.')),
+      );
+      return;
+    }
+
+    // Defensive validation check
+    if (_selectedSeats > widget.ride.seatsRemaining) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Requested seats exceed available capacity!')),
+      );
+      return;
+    }
+
+    // Updated to match your new model requirements
+    final booking = BookingModel(
+      bookingId: '',
+      rideId: widget.ride.rideId,
+      leavingFrom: widget.ride.leavingFrom,
+      goingTo: widget.ride.goingTo,
+      passengerId: passengerId,
+      driverId: widget.ride.driverId,
+      status: 'pending', // FIXED: Correct initial status string
+      seatsBooked: _selectedSeats,
+      totalPrice: widget.ride.pricePerPassenger * _selectedSeats,
+      // FIXED: Removed 'bookedAt' from here because Firestore handles it on server side
+    );
+
+    try {
+      // FIXED: Called the correct method name 'createBookingRequest'
+      await BookingService().createBookingRequest(booking);
+      
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Booking request sent to driver successfully.')),
+      );
+
+      widget.onBookRide?.call();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Booking failed: $e')),
+      );
+    }
+  }
   
 
 }

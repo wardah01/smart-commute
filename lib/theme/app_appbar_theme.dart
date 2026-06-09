@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
+import 'app_colors.dart';
 
 class AppAppBarTheme {
   static AppBarTheme dark = const AppBarTheme(
-    backgroundColor: Colors.black,
+    backgroundColor: AppColors.scaffoldBase,
     elevation: 1,
-    iconTheme: IconThemeData(color: Colors.white),
+    iconTheme: IconThemeData(color: AppColors.textDark),
     titleTextStyle: TextStyle(
-      color: Colors.white,
+      color: AppColors.textDark,
       fontSize: 25,
       fontWeight: FontWeight.w600,
     ),

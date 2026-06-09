@@ -1,0 +1,391 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:smart_commute/models/booking_model.dart';
+import 'package:smart_commute/models/ride_model.dart';
+import 'package:smart_commute/services/auth_service.dart';
+import 'package:smart_commute/services/booking_service.dart';
+import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/app_loader.dart';
+import 'package:smart_commute/widgets/driver_ride_card.dart';
+import 'package:smart_commute/widgets/passenger_booking_card.dart';
+
+class ActivityScreen extends StatefulWidget {
+  static const String id = 'activity_screen';
+  const ActivityScreen({super.key});
+
+  @override
+  State<ActivityScreen> createState() => _ActivityScreenState();
+}
+
+class _ActivityScreenState extends State<ActivityScreen> {
+  final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final BookingService _bookingService = BookingService();
+
+  String? get _currentUserId => AuthService().getCurrentUserId();
+
+  Stream<List<BookingModel>> _passengerBookingsStream() {
+    final userId = _currentUserId;
+    if (userId == null) return Stream.value([]);
+
+    return _db
+        .collection('bookings')
+        .where('passengerId', isEqualTo: userId)
+        .snapshots()
+        .map((snapshot) {
+          return snapshot.docs.map((doc) {
+            return BookingModel.fromMap(doc.data(), doc.id);
+          }).toList();
+        });
+  }
+
+  Stream<List<RideModel>> _driverRidesStream() {
+    final userId = _currentUserId;
+    if (userId == null) return Stream.value([]);
+
+    return _db
+        .collection('rides')
+        .where('driverId', isEqualTo: userId)
+        .snapshots()
+        .map((snapshot) {
+          final rides = snapshot.docs.map((doc) {
+            return RideModel.fromMap(doc.data(), doc.id);
+          }).toList();
+
+          rides.sort((a, b) => a.departureTime.compareTo(b.departureTime));
+          return rides;
+        });
+  }
+
+  Stream<List<BookingModel>> _driverBookingsStream() {
+    final userId = _currentUserId;
+    if (userId == null) return Stream.value([]);
+
+    return _db
+        .collection('bookings')
+        .where('driverId', isEqualTo: userId)
+        .snapshots()
+        .map((snapshot) {
+          return snapshot.docs.map((doc) {
+            return BookingModel.fromMap(doc.data(), doc.id);
+          }).toList();
+        });
+  }
+
+  Future<RideModel?> _fetchRide(String rideId) async {
+    if (rideId.isEmpty) return null;
+
+    final doc = await _db.collection('rides').doc(rideId).get();
+    final data = doc.data();
+    if (!doc.exists || data == null) return null;
+
+    return RideModel.fromMap(data, doc.id);
+  }
+
+  Future<String> _fetchUserName(String userId) async {
+    if (userId.isEmpty) return 'Passenger';
+
+    final doc = await _db.collection('users').doc(userId).get();
+    final data = doc.data();
+    if (data == null) return 'Passenger';
+
+    final firstName = (data['firstName'] ?? '').toString().trim();
+    final lastName = (data['lastName'] ?? '').toString().trim();
+    final fullName = '$firstName $lastName'.trim();
+
+    return fullName.isEmpty ? 'Passenger' : fullName;
+  }
+
+  String _rideTimeText(RideModel ride) {
+    return '${ride.date} at ${ride.time}';
+  }
+
+  String _bookingDetailsText(BookingModel booking) {
+    final seatWord = booking.seatsBooked == 1 ? 'seat' : 'seats';
+    final price = booking.totalPrice.toStringAsFixed(0);
+
+    return '${booking.seatsBooked} $seatWord - PKR $price';
+  }
+
+  String _displayStatus(String status) {
+    switch (status.toLowerCase()) {
+      case 'accepted':
+        return 'Confirmed';
+      case 'rejected':
+        return 'Declined';
+      default:
+        return status.isEmpty ? 'Pending' : status;
+    }
+  }
+
+  Color _statusColor(String status) {
+    switch (status.toLowerCase()) {
+      case 'accepted':
+      case 'confirmed':
+        return AppColors.primary;
+      case 'rejected':
+      case 'declined':
+        return Colors.redAccent;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  bool _isPendingRequest(BookingModel booking) {
+    return booking.status.toLowerCase() == 'pending';
+  }
+
+  Future<void> _acceptBooking(BookingModel booking) async {
+    try {
+      await _bookingService.acceptBookingRequest(
+        booking.bookingId,
+        booking.rideId,
+        booking.seatsBooked,
+      );
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Booking accepted.')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not accept booking: $e')));
+    }
+  }
+
+  Future<void> _rejectBooking(String bookingId) async {
+    try {
+      await _bookingService.rejectBookingRequest(bookingId);
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Booking rejected.')));
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Could not reject booking: $e')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
+        drawer: const Drawer(),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          title: const Text(
+            'Your Activity',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          centerTitle: true,
+          actions: [
+            IconButton(
+              icon: const Icon(
+                Icons.notifications_none,
+                color: AppColors.textDarkMuted,
+              ),
+              onPressed: () {},
+            ),
+            const SizedBox(width: 8),
+          ],
+          bottom: const TabBar(
+            indicatorColor: AppColors.primary,
+            labelColor: AppColors.primary,
+            unselectedLabelColor: AppColors.textDarkMuted,
+            indicatorSize: TabBarIndicatorSize.tab,
+            labelStyle: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+              letterSpacing: 0.5,
+            ),
+            tabs: [
+              Tab(text: 'AS PASSENGER'),
+              Tab(text: 'AS DRIVER'),
+            ],
+          ),
+        ),
+        body: TabBarView(
+          children: [_buildPassengerActivityView(), _buildDriverActivityView()],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPassengerActivityView() {
+    return StreamBuilder<List<BookingModel>>(
+      stream: _passengerBookingsStream(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const AppLoader();
+        }
+
+        if (snapshot.hasError) {
+          return _buildEmptyState(
+            icon: Icons.error_outline,
+            title: 'Could not load bookings.',
+          );
+        }
+
+        final bookings = snapshot.data ?? [];
+        if (bookings.isEmpty) {
+          return _buildEmptyState(
+            icon: Icons.event_seat,
+            title: 'No passenger activity yet.',
+          );
+        }
+
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+          itemCount: bookings.length,
+          separatorBuilder: (_, __) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            final booking = bookings[index];
+
+            return FutureBuilder<RideModel?>(
+              future: _fetchRide(booking.rideId),
+              builder: (context, rideSnapshot) {
+                final ride = rideSnapshot.data;
+                final status = _displayStatus(booking.status);
+
+                return PassengerBookingCard(
+                  origin: booking.leavingFrom,
+                  destination: booking.goingTo,
+                  timeText: ride == null
+                      ? 'Ride time not available'
+                      : _rideTimeText(ride),
+                  status: status,
+                  driverName: ride?.driverName ?? 'Driver',
+                  detailsText: _bookingDetailsText(booking),
+                  statusColor: _statusColor(booking.status),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildDriverActivityView() {
+    return StreamBuilder<List<RideModel>>(
+      stream: _driverRidesStream(),
+      builder: (context, rideSnapshot) {
+        if (rideSnapshot.connectionState == ConnectionState.waiting) {
+          return const AppLoader();
+        }
+
+        if (rideSnapshot.hasError) {
+          return _buildEmptyState(
+            icon: Icons.error_outline,
+            title: 'Could not load your rides.',
+          );
+        }
+
+        final rides = rideSnapshot.data ?? [];
+        if (rides.isEmpty) {
+          return _buildEmptyState(
+            icon: Icons.directions_car,
+            title: 'No driver activity yet.',
+          );
+        }
+
+        return StreamBuilder<List<BookingModel>>(
+          stream: _driverBookingsStream(),
+          builder: (context, bookingSnapshot) {
+            if (bookingSnapshot.connectionState == ConnectionState.waiting) {
+              return const AppLoader();
+            }
+
+            if (bookingSnapshot.hasError) {
+              return _buildEmptyState(
+                icon: Icons.error_outline,
+                title: 'Could not load requests.',
+              );
+            }
+
+            final bookings = bookingSnapshot.data ?? [];
+
+            return ListView.separated(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+              itemCount: rides.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final ride = rides[index];
+                final pendingBookings = bookings.where((booking) {
+                  return booking.rideId == ride.rideId &&
+                      _isPendingRequest(booking);
+                }).toList();
+
+                return DriverRideCard(
+                  origin: ride.leavingFrom,
+                  destination: ride.goingTo,
+                  timeText: _rideTimeText(ride),
+                  totalSeats: ride.seatsOffered,
+                  seatsRemaining: ride.seatsRemaining,
+                  requestList: pendingBookings.map((booking) {
+                    return _buildDriverRequestTile(booking);
+                  }).toList(),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildDriverRequestTile(BookingModel booking) {
+    return FutureBuilder<String>(
+      future: _fetchUserName(booking.passengerId),
+      builder: (context, snapshot) {
+        final passengerName = snapshot.data ?? 'Passenger';
+        final seatWord = booking.seatsBooked == 1 ? 'seat' : 'seats';
+
+        return DriverRequestTile(
+          passengerName: passengerName,
+          seatsRequested: '${booking.seatsBooked} $seatWord',
+          onAccept: () {
+            _acceptBooking(booking);
+          },
+          onReject: () {
+            _rejectBooking(booking.bookingId);
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildEmptyState({required IconData icon, required String title}) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CircleAvatar(
+              radius: 28,
+              backgroundColor: AppColors.surfaceDark,
+              child: Icon(icon, color: AppColors.textDarkMuted, size: 28),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: AppColors.textDarkMuted,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

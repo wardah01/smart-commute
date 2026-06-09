@@ -1,6 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/ride_model.dart';
-import '../utils/date_time_helper.dart';
+
 
 class RideService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
@@ -23,7 +23,11 @@ class RideService {
   /// ```
   Future<void> createRide(RideModel ride) async {
     try {
-      await _db.collection('rides').add(ride.toMap());
+      final docRef = _db.collection('rides').doc();
+      await docRef.set({
+        ...ride.toMap(),
+        'rideId': docRef.id,
+      });
     } catch (e) {
       throw Exception("Firestore Error: $e");
     }
@@ -81,7 +85,7 @@ class RideService {
 
       // Convert each document to a RideModel object
       final List<RideModel> rides = snapshot.docs
-          .map((doc) => RideModel.fromMap(doc.data() as Map<String, dynamic>))
+          .map((doc) => RideModel.fromMap(doc.data() as Map<String, dynamic>, doc.id))
           .toList();
 
       return rides;
@@ -112,7 +116,7 @@ class RideService {
           .get();
 
       return snapshot.docs
-          .map((doc) => RideModel.fromMap(doc.data() as Map<String, dynamic>))
+          .map((doc) => RideModel.fromMap(doc.data() as Map<String, dynamic>, doc.id))
           .toList();
     } catch (e) {
       throw Exception("Error searching rides: $e");

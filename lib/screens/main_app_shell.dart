@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:smart_commute/screens/activity_screen.dart';
 import 'package:smart_commute/screens/chat_screen.dart';
 import 'package:smart_commute/screens/post_ride_screen.dart';
 import 'package:smart_commute/screens/search_ride_screen.dart';
@@ -19,6 +20,7 @@ class _MainAppShellState extends State<MainAppShell> {
     const SearchRideScreen(), // Index 0
     const PostRideScreen(), // Index 1
     const ChatScreen(), // Index 2
+    const ActivityScreen(),
     // Index 3
   ];
   @override
@@ -49,7 +51,7 @@ class _MainAppShellState extends State<MainAppShell> {
         type: BottomNavigationBarType.fixed, // Keeps all labels visible
         backgroundColor: AppColors.backgroundDark,
         selectedItemColor: AppColors.primary,
-        unselectedItemColor: Colors.white38,
+        unselectedItemColor: AppColors.textDarkHint,
         items: const [
           BottomNavigationBarItem(icon: Icon(Icons.search), label: 'Find'),
           BottomNavigationBarItem(

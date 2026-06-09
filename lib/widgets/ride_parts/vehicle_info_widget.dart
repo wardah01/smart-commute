@@ -6,7 +6,7 @@ import 'package:smart_commute/utils/simple_label_style.dart';
 class VehicleInfoWidget extends StatelessWidget {
   final VehicleModel? vehicle;
 
-  const VehicleInfoWidget({Key? key, required this.vehicle}) : super(key: key);
+  const VehicleInfoWidget({super.key, required this.vehicle});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +18,7 @@ class VehicleInfoWidget extends StatelessWidget {
           color: AppColors.backgroundDark.withValues(alpha: 0.35),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: AppColors.secondary.withValues(alpha: 0.45),
+            color: AppColors.overlayDark,
           ),
         ),
         child: Column(
@@ -26,7 +26,11 @@ class VehicleInfoWidget extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.directions_car_outlined, size: 18, color: AppColors.secondary),
+                Icon(
+                  Icons.directions_car_outlined,
+                  size: 18,
+                  color: AppColors.textDarkMuted,
+                ),
                 const SizedBox(width: 8),
                 Text('VEHICLE', style: simpleLabelStyle),
               ],
@@ -35,7 +39,7 @@ class VehicleInfoWidget extends StatelessWidget {
             Text(
               'Vehicle details are unavailable for this ride.',
               style: const TextStyle(
-                color: AppColors.secondary,
+                color: AppColors.textDarkMuted,
                 fontSize: 13,
                 height: 1.4,
               ),
@@ -51,7 +55,7 @@ class VehicleInfoWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.backgroundDark.withValues(alpha: 0.35),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.secondary.withValues(alpha: 0.45)),
+        border: Border.all(color: AppColors.overlayDark),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -67,7 +71,7 @@ class VehicleInfoWidget extends StatelessWidget {
           Text(
             '${vehicle!.vehicleType} • ${vehicle!.model}',
             style: const TextStyle(
-              color: Colors.white,
+              color: AppColors.textDark,
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),

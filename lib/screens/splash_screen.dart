@@ -34,7 +34,7 @@ class _SplashScreenState extends State<SplashScreen> {
               const Icon(
                 Icons.groups_rounded,
                 size: 100,
-                color: AppColors.secondary,
+                color: AppColors.textDark,
               ),
               const SizedBox(height: 32),
 
@@ -43,7 +43,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 text: TextSpan(
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                     fontSize: 28,
-                    color: Colors.white,
+                    color: AppColors.textDark,
                   ),
                   children: [
                     const TextSpan(text: "Welcome to\n"),
@@ -64,7 +64,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 "Effortlessly share rides with colleagues!",
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: AppColors.textDarkMuted,
                   fontSize: 16,
                   letterSpacing: 0.5,
                 ),

@@ -24,7 +24,7 @@ class HomeScreen extends StatelessWidget {
 
       return const Scaffold(
         backgroundColor: AppColors.backgroundDark,
-        body: AppLoader(size: 32, strokeWidth: 3, color: Colors.white70),
+        body: AppLoader(size: 32, strokeWidth: 3, color: AppColors.textDarkMuted),
       );
     }
 
@@ -40,6 +40,7 @@ class HomeScreen extends StatelessWidget {
             fontSize: 16,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
+            color: AppColors.textDark,
           ),
         ),
       ),
@@ -62,7 +63,7 @@ class HomeScreen extends StatelessWidget {
                         backgroundColor: AppColors.surfaceDark,
                         child: Icon(
                           Icons.error_outline,
-                          color: Colors.redAccent,
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -72,14 +73,14 @@ class HomeScreen extends StatelessWidget {
                           Text(
                             getGreeting(),
                             style: const TextStyle(
-                              color: Colors.white54,
+                              color: AppColors.textDarkSoft,
                               fontSize: 12,
                             ),
                           ),
                           const Text(
                             'Unable to load profile',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.textDark,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
@@ -96,7 +97,10 @@ class HomeScreen extends StatelessWidget {
                       CircleAvatar(
                         radius: 22,
                         backgroundColor: AppColors.surfaceDark,
-                        child: AppLoader(size: 18, color: Colors.white70),
+                        child: AppLoader(
+                          size: 18,
+                          color: AppColors.textDarkMuted,
+                        ),
                       ),
                       SizedBox(width: 12),
                       Column(
@@ -105,14 +109,14 @@ class HomeScreen extends StatelessWidget {
                           Text(
                             'Loading profile...',
                             style: TextStyle(
-                              color: Colors.white54,
+                              color: AppColors.textDarkSoft,
                               fontSize: 12,
                             ),
                           ),
                           Text(
                             'Smart Commute',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.textDark,
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
                             ),
@@ -136,7 +140,10 @@ class HomeScreen extends StatelessWidget {
                           ? NetworkImage(imageUrl)
                           : null,
                       child: (imageUrl == null || imageUrl.isEmpty)
-                          ? const Icon(Icons.person, color: Colors.white70)
+                          ? const Icon(
+                              Icons.person,
+                              color: AppColors.textDarkMuted,
+                            )
                           : null,
                     ),
                     const SizedBox(width: 12),
@@ -146,14 +153,14 @@ class HomeScreen extends StatelessWidget {
                         Text(
                           getGreeting(),
                           style: const TextStyle(
-                            color: Colors.white54,
+                            color: AppColors.textDarkSoft,
                             fontSize: 12,
                           ),
                         ),
                         Text(
                           name,
                           style: const TextStyle(
-                            color: Colors.white,
+                            color: AppColors.textDark,
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
                           ),
@@ -226,7 +233,7 @@ class HomeChoiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surfaceDark,
           borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: Colors.white.withOpacity(0.05)),
+          border: Border.all(color: AppColors.borderDark),
         ),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -234,7 +241,7 @@ class HomeChoiceCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: iconColor.withOpacity(0.1),
+                color: iconColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 44, color: iconColor),
@@ -245,7 +252,7 @@ class HomeChoiceCard extends StatelessWidget {
               style: const TextStyle(
                 fontSize: 26,
                 fontWeight: FontWeight.w800,
-                color: Colors.white,
+                color: AppColors.textDark,
               ),
             ),
             const SizedBox(height: 10),
@@ -255,7 +262,7 @@ class HomeChoiceCard extends StatelessWidget {
                 subtitle,
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Colors.white54,
+                  color: AppColors.textDarkSoft,
                   fontSize: 13,
                   height: 1.4,
                 ),

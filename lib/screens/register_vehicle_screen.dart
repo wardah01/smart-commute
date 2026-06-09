@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smart_commute/models/vehicle_model.dart';
 import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/formatters.dart';
 import 'package:smart_commute/widgets/custom_button.dart';
 import 'package:smart_commute/widgets/vehicle_color_picker.dart';
 import 'package:smart_commute/widgets/vehicle_type_card.dart';
@@ -233,6 +234,8 @@ class _RegisterVehicleScreenState extends State<RegisterVehicleScreen> {
                   controller: _licensePlateController,
                   textInputAction: TextInputAction.done,
                   textCapitalization: TextCapitalization.characters,
+                  // Add this line to force character transformation actively while typing
+                  inputFormatters: [UpperCaseTextFormatter()],
                   validator: _validateLicensePlate,
                   decoration: InputDecoration(
                     hintText: "e.g. ABC-1234",

@@ -70,6 +70,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
     );
 
     return RideModel(
+      rideId: '',
       driverId: driverId,
       driverName: driverName,
       vehicleId: vehicleId,
@@ -79,7 +80,10 @@ class _PostRideScreenState extends State<PostRideScreen> {
       date: _dateController.text.trim(),
       time: _timeController.text.trim(),
       pricePerPassenger: double.tryParse(_priceController.text.trim()) ?? 0,
-      seatsAvailable: _seats,
+      seatsOffered: _seats,
+      seatsRemaining: _seats,
+      bookedUserIds: const [],
+      rideStatus: 'available',
       notes: _notesController.text.trim(),
       departureTime: Timestamp.fromDate(departureDateTime), // ✨ NEW
     );
@@ -146,13 +150,14 @@ class _PostRideScreenState extends State<PostRideScreen> {
       firstDate: DateTime.now(), // Prevents picking past dates
       lastDate: DateTime(2030),
     );
-    if (picked != null) {
-      setState(() {
-        // Format with leading zeros: dd/MM/yyyy
-        _dateController.text =
-            "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
-      });
-    }
+    // If the user cancels the date picker, `picked` will be null.
+    if (picked == null) return;
+
+    setState(() {
+      // Format with leading zeros: dd/MM/yyyy
+      _dateController.text =
+          "${picked.day.toString().padLeft(2, '0')}/${picked.month.toString().padLeft(2, '0')}/${picked.year}";
+    });
   }
 
   // Time Picker Logic
@@ -263,7 +268,10 @@ class _PostRideScreenState extends State<PostRideScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_none, color: Colors.white70),
+            icon: const Icon(
+              Icons.notifications_none,
+              color: AppColors.textDarkMuted,
+            ),
             onPressed: () {},
           ),
           const SizedBox(width: 8),

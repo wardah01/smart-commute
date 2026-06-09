@@ -16,30 +16,30 @@ class AppInputTheme {
     focusedBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(
-        color: AppColors.primary.withValues(alpha: 0.45),
-        width: 1,
+        color: AppColors.primary,
+        width: 0.5,
       ),
     ),
     errorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(
-        color: AppColors.primary.withValues(alpha: 0.45),
+        color: AppColors.primary,
         width: 1,
       ),
     ),
     focusedErrorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
       borderSide: BorderSide(
-        color: AppColors.primary.withValues(alpha: 0.45),
-        width: 1.2,
+        color: AppColors.primary,
+        width: 1,
       ),
     ),
     disabledBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(14),
       borderSide: const BorderSide(color: AppColors.surfaceDark),
     ),
-    labelStyle: const TextStyle(color: Colors.white60),
-    hintStyle: const TextStyle(color: Colors.white38),
+    labelStyle: const TextStyle(color: AppColors.textDarkSoft),
+    hintStyle: const TextStyle(color: AppColors.textDarkHint),
     floatingLabelStyle: const TextStyle(color: AppColors.primary),
   );
 }

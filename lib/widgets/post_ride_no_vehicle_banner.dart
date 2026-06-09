@@ -24,7 +24,7 @@ class PostRideNoVehicleBanner extends StatelessWidget {
               TextSpan(
                 text: "Register your vehicle first\n",
                 style: TextStyle(
-                  color: Colors.black,
+                  color: AppColors.accentOnLight,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
                 ),
@@ -32,7 +32,7 @@ class PostRideNoVehicleBanner extends StatelessWidget {
                   TextSpan(
                     text: "Tap here to add your car details",
                     style: TextStyle(
-                      color: Colors.black,
+                      color: AppColors.accentOnLight,
                       fontSize: 14,
                       fontWeight: FontWeight.bold,
                       height: 1.5,

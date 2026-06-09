@@ -44,7 +44,7 @@ class SearchForm extends StatelessWidget {
                   hintText: 'City, street, or station',
                   prefixIcon: Icon(
                     Icons.my_location,
-                    color: AppColors.secondary,
+                    color: AppColors.primary,
                   ),
                 ),
               ),
@@ -58,7 +58,7 @@ class SearchForm extends StatelessWidget {
                   hintText: 'Enter your destination',
                   prefixIcon: Icon(
                     Icons.location_on,
-                    color: AppColors.secondary,
+                    color: AppColors.primary,
                   ),
                 ),
               ),

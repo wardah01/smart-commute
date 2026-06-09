@@ -5,7 +5,7 @@ import 'package:smart_commute/utils/simple_label_style.dart';
 class DriverNoteWidget extends StatelessWidget {
   final String note;
 
-  const DriverNoteWidget({Key? key, required this.note}) : super(key: key);
+  const DriverNoteWidget({super.key, required this.note});
 
   @override
   Widget build(BuildContext context) {

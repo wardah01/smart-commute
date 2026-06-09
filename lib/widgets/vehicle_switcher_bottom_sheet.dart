@@ -33,7 +33,7 @@ Future<String?> showVehicleSwitcherBottomSheet({
                       width: 44,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: AppColors.overlayDark,
                         borderRadius: BorderRadius.circular(100),
                       ),
                     ),
@@ -62,7 +62,7 @@ Future<String?> showVehicleSwitcherBottomSheet({
                               side: BorderSide(
                                 color: isSelected
                                     ? AppColors.primary
-                                    : Colors.white24,
+                                    : AppColors.overlayDark,
                               ),
                             ),
                             leading: const Icon(

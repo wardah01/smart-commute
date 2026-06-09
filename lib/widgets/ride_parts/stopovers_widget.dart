@@ -5,7 +5,7 @@ import 'package:smart_commute/utils/simple_label_style.dart';
 class StopOversWidget extends StatelessWidget {
   final List<String> stopovers;
 
-  const StopOversWidget({Key? key, required this.stopovers}) : super(key: key);
+  const StopOversWidget({super.key, required this.stopovers});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +26,7 @@ class StopOversWidget extends StatelessWidget {
                     child: Icon(
                       Icons.circle_outlined,
                       size: 14,
-                      color: AppColors.secondary,
+                      color: AppColors.textDarkMuted,
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -34,7 +34,7 @@ class StopOversWidget extends StatelessWidget {
                     child: Text(
                       entry.value,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.textDark,
                         fontSize: 14,
                         height: 1.35,
                       ),

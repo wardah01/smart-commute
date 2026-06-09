@@ -30,7 +30,7 @@ class RecentSearches extends StatelessWidget {
                         child: ActionChip(
                           label: Text(
                             search,
-                            style: const TextStyle(color: Colors.white),
+                            style: const TextStyle(color: AppColors.textDark),
                           ),
                           backgroundColor: AppColors.surfaceDark,
                           onPressed: () => onTap(search),
