@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_commute/models/ride_model.dart';
+import 'package:smart_commute/screens/notification_screen.dart';
 import 'package:smart_commute/services/ride_service.dart';
 import 'package:smart_commute/widgets/search_form.dart';
 import 'package:smart_commute/widgets/recent_searches.dart';
@@ -194,7 +195,9 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
               Icons.notifications_none,
               color: AppColors.textDarkMuted,
             ),
-            onPressed: () {},
+            onPressed: () {
+              Navigator.pushNamed(context, NotificationScreen.id);
+            },
           ),
           const SizedBox(width: 8),
         ],

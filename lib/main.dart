@@ -8,6 +8,7 @@ import 'package:smart_commute/screens/post_ride_screen.dart';
 import 'package:smart_commute/screens/register_vehicle_screen.dart';
 import 'package:smart_commute/screens/search_ride_screen.dart';
 import 'package:smart_commute/screens/signup_screen.dart';
+import 'package:smart_commute/screens/notification_screen.dart';
 // Import your theme and screens
 import 'theme/app_theme_data.dart';
 import 'screens/splash_screen.dart';
@@ -47,6 +48,7 @@ class MyApp extends StatelessWidget {
         MainAppShell.id: (context) => MainAppShell(),
         RegisterVehicleScreen.id: (context) => RegisterVehicleScreen(),
         ActivityScreen.id: (context) => ActivityScreen(),
+        NotificationScreen.id: (context) => NotificationScreen(),
       },
     );
   }

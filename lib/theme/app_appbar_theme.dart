@@ -3,13 +3,14 @@ import 'app_colors.dart';
 
 class AppAppBarTheme {
   static AppBarTheme dark = const AppBarTheme(
-    backgroundColor: AppColors.scaffoldBase,
-    elevation: 1,
+    backgroundColor: Colors.transparent, 
+    elevation: 0,                      
+    centerTitle: true,
     iconTheme: IconThemeData(color: AppColors.textDark),
     titleTextStyle: TextStyle(
       color: AppColors.textDark,
-      fontSize: 25,
-      fontWeight: FontWeight.w600,
+      fontSize: 20,                     
+      fontWeight: FontWeight.bold,      
     ),
   );
 }

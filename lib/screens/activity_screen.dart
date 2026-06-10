@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:smart_commute/models/booking_model.dart';
 import 'package:smart_commute/models/ride_model.dart';
 import 'package:smart_commute/screens/chat_screen.dart';
+import 'package:smart_commute/screens/notification_screen.dart';
 import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/services/booking_service.dart';
 import 'package:smart_commute/theme/app_colors.dart';
@@ -241,7 +242,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 Icons.notifications_none,
                 color: AppColors.textDarkMuted,
               ),
-              onPressed: () {},
+              onPressed: () {
+                Navigator.pushNamed(context, NotificationScreen.id);
+              },
             ),
             const SizedBox(width: 8),
           ],

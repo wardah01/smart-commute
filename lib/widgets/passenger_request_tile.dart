@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:smart_commute/models/ride_model.dart';
 import 'package:smart_commute/theme/app_colors.dart';
-import 'package:smart_commute/widgets/driver_ride_card.dart';
+
 import 'package:smart_commute/widgets/request_icon_button.dart';
 
 
