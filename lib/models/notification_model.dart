@@ -1,33 +1,61 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 
 class NotificationModel {
-  final String notificationId;
+  final String id;
   final String receiverId;
-  final String title;
-  final String body;
-  final String type; // 'booking_request', 'chat_alert', 'trip_lifecycle'
+  final String type; 
   final DateTime timestamp;
   final bool isRead;
+  final String passengerName;
+  final String driverName;
+  final String origin;
+  final String destination;
+  final int seatsCount;
 
   NotificationModel({
-    required this.notificationId,
+    required this.id,
     required this.receiverId,
-    required this.title,
-    required this.body,
     required this.type,
     required this.timestamp,
-    this.isRead = false,
+    required this.isRead,
+    required this.passengerName,
+    required this.driverName,
+    required this.origin,
+    required this.destination,
+    required this.seatsCount,
   });
 
-  factory NotificationModel.fromMap(Map<String, dynamic> map, String id) {
+  factory NotificationModel.fromFirestore(DocumentSnapshot doc) {
+    final data = doc.data() as Map<String, dynamic>? ?? {};
+
+    debugPrint("=== MODEL PARSING START ===");
+    debugPrint("Doc ID: ${doc.id}");
+    debugPrint("Raw Type in DB: '${data['type']}'");
+    debugPrint("Raw ReceiverId in DB: '${data['receiverId']}'");
+    debugPrint("Raw Fields Map: $data");
+
+    DateTime parsedTimestamp = DateTime.now();
+    if (data['timestamp'] is Timestamp) {
+      parsedTimestamp = (data['timestamp'] as Timestamp).toDate();
+    }
+
+    // Standardize types to avoid casing mismatches
+    final String cleanType = (data['type'] ?? '').toString().toLowerCase().trim();
+    debugPrint("Standardized Type Result: '$cleanType'");
+    debugPrint("=== MODEL PARSING END ===");
+
     return NotificationModel(
-      notificationId: id,
-      receiverId: map['receiverId'] ?? '',
-      title: map['title'] ?? '',
-      body: map['body'] ?? '',
-      type: map['type'] ?? '',
-      isRead: map['isRead'] ?? false,
-      timestamp: (map['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      id: doc.id,
+      receiverId: data['receiverId'] ?? '',
+      type: cleanType,
+      isRead: data['isRead'] ?? false,
+      timestamp: parsedTimestamp,
+      passengerName: data['passengerName'] ?? '',
+      driverName: data['driverName'] ?? '',
+      origin: data['origin'] ?? '',
+      destination: data['destination'] ?? '',
+      seatsCount: data['seatsCount'] ?? 1,
     );
   }
 }

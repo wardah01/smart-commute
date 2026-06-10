@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_commute/models/booking_model.dart';
+import 'package:smart_commute/services/notification_service.dart';
 import 'package:smart_commute/services/vehicle_service.dart';
 import 'package:smart_commute/services/booking_service.dart';
 import 'package:smart_commute/services/auth_service.dart';
@@ -368,7 +369,6 @@ class _RideTileState extends State<RideTile> {
       return;
     }
 
-    // Updated to match your new model requirements
     final booking = BookingModel(
       bookingId: '',
       rideId: widget.ride.rideId,
@@ -376,15 +376,41 @@ class _RideTileState extends State<RideTile> {
       goingTo: widget.ride.goingTo,
       passengerId: passengerId,
       driverId: widget.ride.driverId,
-      status: 'pending', // FIXED: Correct initial status string
+      status: 'pending', 
       seatsBooked: _selectedSeats,
       totalPrice: widget.ride.pricePerPassenger * _selectedSeats,
-      // FIXED: Removed 'bookedAt' from here because Firestore handles it on server side
     );
 
     try {
-      // FIXED: Called the correct method name 'createBookingRequest'
+      // 1. Submit the booking data to Firestore
       await BookingService().createBookingRequest(booking);
+
+      // 2. Safely fetch the current passenger's actual name for the context message
+      String passengerName = 'Passenger';
+      try {
+        final userDoc = await _db.collection('users').doc(passengerId).get();
+        final userData = userDoc.data();
+        if (userData != null) {
+          final firstName = (userData['firstName'] ?? '').toString().trim();
+          final lastName = (userData['lastName'] ?? '').toString().trim();
+          passengerName = '$firstName $lastName'.trim();
+          if (passengerName.isEmpty) passengerName = 'Passenger';
+        }
+      } catch (nameError) {
+        debugPrint("Notification name fetch fallback triggered: $nameError");
+      }
+
+      // 3. Send out the context-aware alert to the driver instantly
+      debugPrint("→ Routing notification payload to Driver ID: ${widget.ride.driverId}");
+      await NotificationService.sendNotification(
+        receiverId: widget.ride.driverId,
+        type: 'seat_requested',
+        passengerName: passengerName,
+        driverName: widget.ride.driverName.isNotEmpty ? widget.ride.driverName : 'Driver',
+        origin: widget.ride.leavingFrom,
+        destination: widget.ride.goingTo,
+        seatsCount: _selectedSeats,
+      );
 
       if (!mounted) return;
 
@@ -403,7 +429,6 @@ class _RideTileState extends State<RideTile> {
     }
   }
 }
-
 class _DisabledRequestButton extends StatelessWidget {
   final String text;
   final IconData icon;

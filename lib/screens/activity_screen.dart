@@ -179,11 +179,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
     Navigator.pushNamed(context, ChatScreen.id);
   }
 
-  Future<void> _acceptBooking(BookingModel booking) async {
+ Future<void> _acceptBooking(BookingModel booking) async {
     debugPrint("✓ ACCEPT BOOKING TRIGGERED | Booking ID: ${booking.bookingId}");
     debugPrint("✓ Passenger ID (receiverId): ${booking.passengerId}");
     
-    // Checkpoint 1: Verify receiverId
     if (booking.passengerId.isEmpty) {
       debugPrint("✗ ERROR: receiverId is empty! Notification aborted.");
       if (!mounted) return;
@@ -194,7 +193,6 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
 
     try {
-      // Checkpoint 2: Accept booking
       debugPrint("→ Calling BookingService.acceptBookingRequest()");
       await _bookingService.acceptBookingRequest(
         booking.bookingId,
@@ -203,15 +201,22 @@ class _ActivityScreenState extends State<ActivityScreen> {
       );
       debugPrint("✓ Booking service success");
 
-      // Checkpoint 3: Send notification
+      // Fetch ride metadata to populate context parameters
+      final ride = await _fetchRide(booking.rideId);
+      final passengerName = await _fetchUserName(booking.passengerId);
+
+      // → Calling updated rich contextual NotificationService
       debugPrint("→ Calling NotificationService.sendNotification()");
       await NotificationService.sendNotification(
         receiverId: booking.passengerId,
-        title: 'Booking Confirmed!',
-        body: 'Your ride request has been accepted.',
         type: 'booking_accepted',
+        passengerName: passengerName,
+        driverName: ride?.driverName ?? 'Driver',
+        origin: booking.leavingFrom,
+        destination: booking.goingTo,
+        seatsCount: booking.seatsBooked,
       );
-      debugPrint("✓ Notification sent to: ${booking.passengerId}");
+      debugPrint("✓ Contextual notification sent to passenger: ${booking.passengerId}");
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -230,7 +235,6 @@ class _ActivityScreenState extends State<ActivityScreen> {
     debugPrint("✓ REJECT BOOKING TRIGGERED | Booking ID: $bookingId");
     debugPrint("✓ Passenger ID (receiverId): $passengerId");
     
-    // Checkpoint 1: Verify receiverId
     if (passengerId.isEmpty) {
       debugPrint("✗ ERROR: receiverId is empty! Notification aborted.");
       if (!mounted) return;
@@ -241,20 +245,29 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
 
     try {
-      // Checkpoint 2: Reject booking
+      // Fetch booking item first to grab route info before it gets modified/hidden
+      final bookingSnapshot = await _db.collection('bookings').doc(bookingId).get();
+      final bookingData = bookingSnapshot.data() ?? {};
+      
       debugPrint("→ Calling BookingService.rejectBookingRequest()");
       await _bookingService.rejectBookingRequest(bookingId);
       debugPrint("✓ Booking service success");
 
-      // Checkpoint 3: Send notification
+      final ride = await _fetchRide(bookingData['rideId'] ?? '');
+      final passengerName = await _fetchUserName(passengerId);
+
+      // → Calling updated rich contextual NotificationService
       debugPrint("→ Calling NotificationService.sendNotification()");
       await NotificationService.sendNotification(
         receiverId: passengerId,
-        title: 'Booking Declined',
-        body: 'Unfortunately, your ride request was declined.',
         type: 'booking_declined',
+        passengerName: passengerName,
+        driverName: ride?.driverName ?? 'Driver',
+        origin: bookingData['leavingFrom'] ?? '',
+        destination: bookingData['goingTo'] ?? '',
+        seatsCount: bookingData['seatsBooked'] ?? 1,
       );
-      debugPrint("✓ Notification sent to: $passengerId");
+      debugPrint("✓ Contextual decline notification sent to passenger: $passengerId");
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -268,7 +281,6 @@ class _ActivityScreenState extends State<ActivityScreen> {
       );
     }
   }
-
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
