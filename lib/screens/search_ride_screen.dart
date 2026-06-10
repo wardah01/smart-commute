@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_commute/models/ride_model.dart';
 import 'package:smart_commute/screens/notification_screen.dart';
 import 'package:smart_commute/services/ride_service.dart';
+import 'package:smart_commute/widgets/notification_badge_icon.dart';
 import 'package:smart_commute/widgets/search_form.dart';
 import 'package:smart_commute/widgets/recent_searches.dart';
 import 'package:smart_commute/widgets/ride_tile.dart';
@@ -189,17 +190,12 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
           style: TextStyle(fontWeight: FontWeight.bold),
         ),
         centerTitle: true,
-        actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.notifications_none,
-              color: AppColors.textDarkMuted,
-            ),
-            onPressed: () {
-              Navigator.pushNamed(context, NotificationScreen.id);
-            },
-          ),
-          const SizedBox(width: 8),
+       actions: [
+        
+        
+        const NotificationBadgeIcon(iconColor: Colors.white),
+        const SizedBox(width: 10), // Clean spacing padding
+      
         ],
       ),
       body: SingleChildScrollView(

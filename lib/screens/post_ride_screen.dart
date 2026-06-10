@@ -13,6 +13,7 @@ import 'package:smart_commute/utils/simple_label_style.dart';
 import 'package:smart_commute/utils/validators.dart';
 import 'package:smart_commute/widgets/app_drawer.dart';
 import 'package:smart_commute/widgets/custom_button.dart';
+import 'package:smart_commute/widgets/notification_badge_icon.dart';
 import 'package:smart_commute/widgets/post_ride_no_vehicle_banner.dart';
 import 'package:smart_commute/widgets/post_ride_vehicle_selector.dart';
 import 'package:smart_commute/widgets/vehicle_switcher_bottom_sheet.dart';
@@ -272,16 +273,11 @@ class _PostRideScreenState extends State<PostRideScreen> {
         ),
         centerTitle: true,
         actions: [
-          IconButton(
-            icon: const Icon(
-              Icons.notifications_none,
-              color: AppColors.textDarkMuted,
-            ),
-            onPressed: () {
-              Navigator.pushNamed(context, NotificationScreen.id);
-            },
-          ),
-          const SizedBox(width: 8),
+        
+        
+        const NotificationBadgeIcon(iconColor: Colors.white),
+        const SizedBox(width: 10), // Clean spacing padding
+      
         ],
       ),
       body: SingleChildScrollView(

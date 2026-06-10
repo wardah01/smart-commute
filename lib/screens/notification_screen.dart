@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:smart_commute/models/notification_model.dart';
+import 'package:smart_commute/theme/app_colors.dart';
 import 'package:smart_commute/widgets/notification_tile.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -15,7 +16,41 @@ class NotificationScreen extends StatefulWidget {
 class _NotificationScreenState extends State<NotificationScreen> {
   final String _currentUserId = FirebaseAuth.instance.currentUser?.uid ?? '';
 
-  // Checks if a timestamp matches the current calendar day
+
+
+  @override
+  void initState() {
+    super.initState();
+    _markAllNotificationsAsRead();
+  }
+
+  void _markAllNotificationsAsRead() async {
+    if (_currentUserId.isEmpty) return;
+
+    try {
+      final unreadQuery = await FirebaseFirestore.instance
+          .collection('notifications')
+          .where('receiverId', isEqualTo: _currentUserId)
+          .where('isRead', isEqualTo: false)
+          .get();
+
+      if (unreadQuery.docs.isEmpty) return;
+
+    
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+      
+      for (var doc in unreadQuery.docs) {
+        batch.update(doc.reference, {'isRead': true});
+      }
+      
+      await batch.commit();
+      debugPrint("FIRESTORE UPDATE SUCCESS: Marked notifications as read.");
+    } catch (e) {
+      debugPrint("FIRESTORE UPDATE ERROR: $e");
+    }
+  }
+
+
   bool _isToday(DateTime dateTime) {
     final now = DateTime.now();
     return dateTime.year == now.year &&
@@ -23,7 +58,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
            dateTime.day == now.day;
   }
 
-  // Splits your incoming database list chronologically
+
   Map<String, List<NotificationModel>> _splitNotifications(List<NotificationModel> allNotifications) {
     final List<NotificationModel> todayList = [];
     final List<NotificationModel> earlierList = [];
@@ -42,7 +77,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     };
   }
 
-  // Converts a Timestamp object into a scannable "time ago" string representation
+  
   String _convertToTimeAgo(DateTime dateTime) {
     final duration = DateTime.now().difference(dateTime);
     if (duration.inMinutes < 1) return 'Just now';
@@ -71,6 +106,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
             fontSize: 18,
           ),
         ),
+       
       ),
       body: _currentUserId.isEmpty
           ? const Center(
@@ -86,14 +122,14 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   .orderBy('timestamp', descending: true)
                   .snapshots(),
               builder: (context, snapshot) {
-                // Fallback 1: Catch query failures or unbuilt composite index links
+            
                 if (snapshot.hasError) {
                   debugPrint("FIRESTORE STREAM ERROR: ${snapshot.error}");
                   return Center(
                     child: Padding(
                       padding: const EdgeInsets.all(24.0),
                       child: Text(
-                        'Error loading notifications.\nCheck your log console to generate your index link.',
+                        'Error loading notifications.',
                         textAlign: TextAlign.center,
                         style: TextStyle(color: Colors.red.shade400, fontSize: 14, height: 1.5),
                       ),
@@ -101,12 +137,12 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   );
                 }
 
-                // Fallback 2: Stream loading progress display
+    
                 if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Center(child: CircularProgressIndicator(color: Color(0xFF22C55E)));
+                  return const Center(child: CircularProgressIndicator(color: AppColors.primary));
                 }
 
-                // Fallback 3: Gracefully catch clean empty collections maps
+      
                 if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
                   return Padding(
                     padding: const EdgeInsets.only(top: 100.0),
@@ -114,7 +150,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   );
                 }
 
-                // Fallback 4: Null-safe document mapping protection loops
+            
                 List<NotificationModel> allNotifications = [];
                 try {
                   allNotifications = snapshot.data!.docs.map((doc) {
@@ -125,6 +161,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       title: data['title'] ?? 'Notification',
                       body: data['body'] ?? '',
                       type: data['type'] ?? 'default',
+                      isRead: data['isRead'] ?? false,
                       timestamp: data['timestamp'] != null
                           ? (data['timestamp'] as Timestamp).toDate()
                           : DateTime.now(),
@@ -140,7 +177,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   );
                 }
 
-                // Process chronological sorting blocks live
+              
                 final splitData = _splitNotifications(allNotifications);
                 final todayItems = splitData['today'] ?? [];
                 final earlierItems = splitData['earlier'] ?? [];
@@ -151,7 +188,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // --- TODAY DISPLAY REGION ---
+                      
                       if (todayItems.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         _buildSectionHeader('TODAY'),
@@ -167,7 +204,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                             )),
                       ],
 
-                      // --- EARLIER DISPLAY REGION ---
+                  
                       if (earlierItems.isNotEmpty) ...[
                         const SizedBox(height: 20),
                         _buildSectionHeader('EARLIER'),
@@ -194,7 +231,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
     );
   }
 
-  // --- COMPONENT LOGIC HANDLERS ---
+  
   void _handlePrimaryAction(NotificationModel item) {
     if (item.type == 'seat_request') {
       debugPrint("Database Update: Accepting request matching ID ${item.notificationId}");
@@ -209,7 +246,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
     }
   }
 
-  // --- SUB-ELEMENT REUSABLE RENDERS ---
   Widget _buildSectionHeader(String title) {
     return Text(
       title,

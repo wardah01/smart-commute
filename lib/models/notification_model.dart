@@ -7,6 +7,7 @@ class NotificationModel {
   final String body;
   final String type; // 'booking_request', 'chat_alert', 'trip_lifecycle'
   final DateTime timestamp;
+  final bool isRead;
 
   NotificationModel({
     required this.notificationId,
@@ -15,6 +16,7 @@ class NotificationModel {
     required this.body,
     required this.type,
     required this.timestamp,
+    this.isRead = false,
   });
 
   factory NotificationModel.fromMap(Map<String, dynamic> map, String id) {
@@ -24,6 +26,7 @@ class NotificationModel {
       title: map['title'] ?? '',
       body: map['body'] ?? '',
       type: map['type'] ?? '',
+      isRead: map['isRead'] ?? false,
       timestamp: (map['timestamp'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }

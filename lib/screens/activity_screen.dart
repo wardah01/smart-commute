@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import 'package:smart_commute/models/booking_model.dart';
 import 'package:smart_commute/models/ride_model.dart';
 import 'package:smart_commute/screens/chat_screen.dart';
-import 'package:smart_commute/screens/notification_screen.dart';
 import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/services/booking_service.dart';
+import 'package:smart_commute/services/notification_service.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 import 'package:smart_commute/utils/app_loader.dart';
 import 'package:smart_commute/widgets/app_drawer.dart';
 import 'package:smart_commute/widgets/driver_ride_card.dart';
+import 'package:smart_commute/widgets/notification_badge_icon.dart';
 import 'package:smart_commute/widgets/passenger_booking_card.dart';
 import 'package:smart_commute/widgets/passenger_request_tile.dart';
 
@@ -179,46 +180,92 @@ class _ActivityScreenState extends State<ActivityScreen> {
   }
 
   Future<void> _acceptBooking(BookingModel booking) async {
+    debugPrint("✓ ACCEPT BOOKING TRIGGERED | Booking ID: ${booking.bookingId}");
+    debugPrint("✓ Passenger ID (receiverId): ${booking.passengerId}");
+    
+    // Checkpoint 1: Verify receiverId
+    if (booking.passengerId.isEmpty) {
+      debugPrint("✗ ERROR: receiverId is empty! Notification aborted.");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Booking data incomplete. Cannot accept.')),
+      );
+      return;
+    }
+
     try {
+      // Checkpoint 2: Accept booking
+      debugPrint("→ Calling BookingService.acceptBookingRequest()");
       await _bookingService.acceptBookingRequest(
         booking.bookingId,
         booking.rideId,
         booking.seatsBooked,
       );
+      debugPrint("✓ Booking service success");
+
+      // Checkpoint 3: Send notification
+      debugPrint("→ Calling NotificationService.sendNotification()");
+      await NotificationService.sendNotification(
+        receiverId: booking.passengerId,
+        title: 'Booking Confirmed!',
+        body: 'Your ride request has been accepted.',
+        type: 'booking_accepted',
+      );
+      debugPrint("✓ Notification sent to: ${booking.passengerId}");
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Booking confirmed.')),
+        const SnackBar(content: Text('Booking confirmed & passenger notified.')),
       );
     } catch (e) {
+      debugPrint("✗ EXCEPTION: $e");
       if (!mounted) return;
-      final message = e.toString();
-      if (message == 'Cannot accept request. Ride is already full.') {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Cannot accept request. Ride is already full.')),
-        );
-        return;
-      }
-
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not accept booking: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
     }
   }
 
-  Future<void> _rejectBooking(String bookingId) async {
+  Future<void> _rejectBooking(String bookingId, String passengerId) async {
+    debugPrint("✓ REJECT BOOKING TRIGGERED | Booking ID: $bookingId");
+    debugPrint("✓ Passenger ID (receiverId): $passengerId");
+    
+    // Checkpoint 1: Verify receiverId
+    if (passengerId.isEmpty) {
+      debugPrint("✗ ERROR: receiverId is empty! Notification aborted.");
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Booking data incomplete. Cannot reject.')),
+      );
+      return;
+    }
+
     try {
+      // Checkpoint 2: Reject booking
+      debugPrint("→ Calling BookingService.rejectBookingRequest()");
       await _bookingService.rejectBookingRequest(bookingId);
+      debugPrint("✓ Booking service success");
+
+      // Checkpoint 3: Send notification
+      debugPrint("→ Calling NotificationService.sendNotification()");
+      await NotificationService.sendNotification(
+        receiverId: passengerId,
+        title: 'Booking Declined',
+        body: 'Unfortunately, your ride request was declined.',
+        type: 'booking_declined',
+      );
+      debugPrint("✓ Notification sent to: $passengerId");
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Booking declined.')),
+        const SnackBar(content: Text('Booking declined & passenger notified.')),
       );
     } catch (e) {
+      debugPrint("✗ EXCEPTION: $e");
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Could not reject booking: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
     }
   }
 
@@ -236,18 +283,13 @@ class _ActivityScreenState extends State<ActivityScreen> {
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           centerTitle: true,
-          actions: [
-            IconButton(
-              icon: const Icon(
-                Icons.notifications_none,
-                color: AppColors.textDarkMuted,
-              ),
-              onPressed: () {
-                Navigator.pushNamed(context, NotificationScreen.id);
-              },
-            ),
-            const SizedBox(width: 8),
-          ],
+ actions: [
+        
+        
+        const NotificationBadgeIcon(iconColor: Colors.white),
+        const SizedBox(width: 10), // Clean spacing padding
+      
+        ],
           bottom: const TabBar(
             indicatorColor: AppColors.primary,
             labelColor: AppColors.primary,
@@ -445,7 +487,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
             _acceptBooking(booking);
           },
           onReject: () {
-            _rejectBooking(booking.bookingId);
+            _rejectBooking(booking.bookingId, booking.passengerId);
           },
           onChat: () => openChat(booking.passengerId),
         );
