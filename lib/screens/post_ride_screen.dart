@@ -102,7 +102,7 @@ class _PostRideScreenState extends State<PostRideScreen> {
         throw Exception("You must be logged in to publish a ride.");
       }
 
-      // Fetch current user's name to denormalize into the ride doc
+      
       String driverName = 'Driver';
       try {
         final doc = await FirebaseFirestore.instance

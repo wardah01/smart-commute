@@ -42,29 +42,60 @@ class PassengerBookingCard extends StatelessWidget {
             // Row 1: Route & Status Badge
             Row(
               children: [
-                Text(origin, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textDark)),
+                Text(
+                  origin,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppColors.textDark,
+                  ),
+                ),
                 const Padding(
                   padding: EdgeInsets.symmetric(horizontal: 6.0),
-                  child: Icon(Icons.arrow_forward, size: 16, color: AppColors.textDarkMuted),
+                  child: Icon(
+                    Icons.arrow_forward,
+                    size: 16,
+                    color: AppColors.textDarkMuted,
+                  ),
                 ),
-                Text(destination, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textDark)),
+                Text(
+                  destination,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                    color: AppColors.textDark,
+                  ),
+                ),
                 const Spacer(),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: statusColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(4),
                   ),
                   child: Text(
                     status.toUpperCase(),
-                    style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      color: statusColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 4),
-            Text(timeText, style: const TextStyle(color: AppColors.textDarkMuted, fontSize: 12)),
-            
+            Text(
+              timeText,
+              style: const TextStyle(
+                color: AppColors.textDarkMuted,
+                fontSize: 12,
+              ),
+            ),
+
             const Divider(height: 24, color: Colors.white10),
 
             // Row 2: Driver Meta Data
@@ -79,14 +110,27 @@ class PassengerBookingCard extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(driverName, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: AppColors.textDark)),
+                    Text(
+                      driverName,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        color: AppColors.textDark,
+                      ),
+                    ),
                     const SizedBox(height: 2),
-                    Text(detailsText, style: const TextStyle(color: AppColors.textDarkMuted, fontSize: 13)),
+                    Text(
+                      detailsText,
+                      style: const TextStyle(
+                        color: AppColors.textDarkMuted,
+                        fontSize: 13,
+                      ),
+                    ),
                   ],
                 ),
               ],
             ),
-            
+
             const SizedBox(height: 16),
 
             // Row 3: Action Controls
@@ -113,11 +157,16 @@ class PassengerBookingCard extends StatelessWidget {
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
                         ),
                         onPressed: onChatPressed,
                         icon: const Icon(Icons.chat, size: 16),
-                        label: const Text("Chat", style: TextStyle(fontWeight: FontWeight.bold)),
+                        label: const Text(
+                          "Chat",
+                          style: TextStyle(fontWeight: FontWeight.bold),
+                        ),
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -127,10 +176,16 @@ class PassengerBookingCard extends StatelessWidget {
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppColors.textDarkMuted,
                         side: const BorderSide(color: Colors.white24),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
+              
                       onPressed: onCancelPressed,
-                      child: Text(isConfirmed ? "Cancel" : "Cancel Booking", style: const TextStyle(fontWeight: FontWeight.bold)),
+                      child: Text(
+                        isConfirmed ? "Cancel" : "Cancel Booking",
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ],

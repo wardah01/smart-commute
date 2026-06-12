@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -18,21 +20,22 @@ class AppDrawer extends StatelessWidget {
         child: Column(
           children: [
             _DrawerHeader(user: user),
-            const Spacer(),
+
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-              child: Column(
-                children: [
-                  _DrawerActionTile(
-                    icon: Icons.help_outline,
-                    title: 'Help & Support',
-                    subtitle: 'Contact us or report a ride issue',
-                    onTap: () => _showSupportDialog(context),
-                  ),
-                  const SizedBox(height: 12),
-                  _LogoutButton(onTap: () => _logout(context)),
-                ],
+              padding: const EdgeInsets.all(12.0),
+              child: _DrawerActionTile(
+                icon: Icons.help_outline,
+                title: 'Help & Support',
+                subtitle: 'Contact us or report a ride issue',
+                onTap: () => _showSupportDialog(context),
               ),
+            ),
+
+            const Spacer(), // Pushes everything below to the floor
+
+            Padding(
+              padding: const EdgeInsets.all(12.0),
+              child: _LogoutButton(onTap: () => _logout(context)),
             ),
           ],
         ),
@@ -148,8 +151,10 @@ class _ProfileHeaderContent extends StatelessWidget {
           CircleAvatar(
             radius: 36,
             backgroundColor: AppColors.backgroundDark,
-            backgroundImage: imageUrl == null ? null : NetworkImage(imageUrl!),
-            child: imageUrl == null
+            backgroundImage: (imageUrl != null && imageUrl!.isNotEmpty)
+                ? FileImage(File(imageUrl!)) as ImageProvider
+                : null,
+            child: (imageUrl == null || imageUrl!.isEmpty)
                 ? const Icon(
                     Icons.person,
                     color: AppColors.textDarkMuted,

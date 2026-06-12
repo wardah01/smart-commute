@@ -40,30 +40,24 @@ class AuthService {
           .timeout(const Duration(seconds: 20));
       User? user = result.user;
 
-      if (user != null) {
-        String? profileImageUrl;
-        try {
-          profileImageUrl = await _uploadProfileImage(
-            userId: user.uid,
-            profileImageFile: profileImageFile,
-          );
-        } on FirebaseException catch (e) {
-          // Do not fail the whole signup when only image upload fails.
-          debugPrint('Profile image upload failed: ${e.message}');
-        } on TimeoutException {
-          debugPrint('Profile image upload timed out. Continuing signup.');
-        }
+    if (user != null) {
+  String profileImageUrl = '';
 
-        UserModel newUser = UserModel(
-          uid: user.uid,
-          firstName: firstName,
-          lastName: lastName,
-          email: email,
-          phoneNumber: phone,
-          profession: profession,
-          gender: gender ?? '',
-          profileImageUrl: profileImageUrl,
-        );
+  
+  if (profileImageFile != null) {
+    profileImageUrl = profileImageFile.path; 
+  }
+
+  UserModel newUser = UserModel(
+    uid: user.uid,
+    firstName: firstName,
+    lastName: lastName,
+    email: email,
+    phoneNumber: phone,
+    profession: profession,
+    gender: gender ?? '',
+    profileImageUrl: profileImageUrl, 
+  );
 
         await _db
             .collection('users')

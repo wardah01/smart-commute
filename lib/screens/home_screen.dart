@@ -1,9 +1,9 @@
+import 'dart:io'; // ✅ Added to read local file images
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:smart_commute/screens/main_app_shell.dart';
 import 'package:smart_commute/theme/app_colors.dart';
-//import 'package:smart_commute/screens/post_ride_screen.dart';
 import 'package:smart_commute/utils/app_loader.dart';
 import 'package:smart_commute/utils/dynamicgreeting.dart';
 
@@ -55,91 +55,26 @@ class HomeScreen extends StatelessWidget {
                   .doc(currentUser.uid)
                   .snapshots(),
               builder: (context, snapshot) {
-                if (snapshot.hasError) {
-                  return Row(
-                    children: [
-                      const CircleAvatar(
-                        radius: 22,
-                        backgroundColor: AppColors.surfaceDark,
-                        child: Icon(
-                          Icons.error_outline,
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            getGreeting(),
-                            style: const TextStyle(
-                              color: AppColors.textDarkSoft,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const Text(
-                            'Unable to load profile',
-                            style: TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
-                }
-
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 22,
-                        backgroundColor: AppColors.surfaceDark,
-                        child: AppLoader(
-                          size: 18,
-                          color: AppColors.textDarkMuted,
-                        ),
-                      ),
-                      SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Loading profile...',
-                            style: TextStyle(
-                              color: AppColors.textDarkSoft,
-                              fontSize: 12,
-                            ),
-                          ),
-                          Text(
-                            'Smart Commute',
-                            style: TextStyle(
-                              color: AppColors.textDark,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  );
+                // Return an empty space fallback if the stream hasn't emitted data yet
+                if (!snapshot.hasData) {
+                  return const SizedBox(height: 44);
                 }
 
                 final userData = snapshot.data?.data();
                 final name = userData?['firstName'] ?? 'User';
-                final imageUrl = userData?['profilePic'];
+                // ✅ Updated to look for your correct local path field key
+                final imageUrl = userData?['profileImageUrl']?.toString() ?? '';
 
                 return Row(
                   children: [
                     CircleAvatar(
                       radius: 22,
                       backgroundColor: AppColors.surfaceDark,
-                      backgroundImage: (imageUrl != null && imageUrl.isNotEmpty)
-                          ? NetworkImage(imageUrl)
+                      // ✅ Updated to load directly from your phone's storage
+                      backgroundImage: imageUrl.isNotEmpty
+                          ? FileImage(File(imageUrl)) as ImageProvider
                           : null,
-                      child: (imageUrl == null || imageUrl.isEmpty)
+                      child: imageUrl.isEmpty
                           ? const Icon(
                               Icons.person,
                               color: AppColors.textDarkMuted,
@@ -173,16 +108,14 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: 30),
 
-            // Direct Navigation Cards
+            // Direct Navigation Cards (Unchanged functionality)
             Expanded(
               child: HomeChoiceCard(
                 title: "Find a Ride",
-                subtitle:
-                    "Book a seat and travel comfortably to your destination",
+                subtitle: "Book a seat and travel comfortably to your destination",
                 icon: Icons.hail,
                 iconColor: AppColors.primary,
                 onTap: () {
-                  // Direct navigation to Search
                   Navigator.pushNamed(context, MainAppShell.id, arguments: 0);
                 },
               ),
@@ -195,7 +128,6 @@ class HomeScreen extends StatelessWidget {
                 icon: Icons.directions_car,
                 iconColor: AppColors.primary,
                 onTap: () {
-                  // Direct navigation to Post
                   Navigator.pushNamed(context, MainAppShell.id, arguments: 1);
                 },
               ),
@@ -241,7 +173,7 @@ class HomeChoiceCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: iconColor.withValues(alpha: 0.1),
+                color: iconColor.withOpacity(0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(icon, size: 44, color: iconColor),
