@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/string_extentions.dart';
 
 class PassengerBookingCard extends StatelessWidget {
   final String origin;
@@ -43,7 +44,7 @@ class PassengerBookingCard extends StatelessWidget {
             Row(
               children: [
                 Text(
-                  origin,
+                  origin.toString().toTitleCase(),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -59,7 +60,7 @@ class PassengerBookingCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  destination,
+                  destination.toString().toTitleCase(),
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -111,7 +112,7 @@ class PassengerBookingCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      driverName,
+                      driverName.toString().toTitleCase(),
                       style: const TextStyle(
                         fontWeight: FontWeight.w600,
                         fontSize: 14,

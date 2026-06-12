@@ -6,6 +6,7 @@ import 'package:smart_commute/screens/main_app_shell.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 import 'package:smart_commute/utils/app_loader.dart';
 import 'package:smart_commute/utils/dynamicgreeting.dart';
+import 'package:smart_commute/utils/string_extentions.dart';
 
 class HomeScreen extends StatelessWidget {
   static const String id = 'home_screen';
@@ -93,7 +94,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          name,
+                        name.toString().toTitleCase(),
                           style: const TextStyle(
                             color: AppColors.textDark,
                             fontSize: 18,

@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_commute/models/ride_model.dart';
 import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/string_extentions.dart';
 import 'package:smart_commute/widgets/seats_info_pill.dart';
 
 class DriverRideCard extends StatelessWidget {
@@ -228,7 +229,7 @@ class _RouteText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          origin,
+          origin.toString().toTitleCase(),
           style: const TextStyle(
             color: AppColors.textDark,
             fontSize: 16,
@@ -237,26 +238,20 @@ class _RouteText extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         const SizedBox(height: 4),
-        Row(
-          children: [
-            const Icon(
-              Icons.arrow_downward,
-              color: AppColors.textDarkMuted,
-              size: 14,
-            ),
-            const SizedBox(width: 4),
-            Expanded(
-              child: Text(
-                destination,
-                style: const TextStyle(
-                  color: AppColors.textDarkMuted,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+        const Icon(
+          Icons.arrow_downward,
+          color: AppColors.textDarkMuted,
+          size: 14,
+        ),
+        const SizedBox(width: 4),
+        Text(
+          destination.toString().toTitleCase(),
+          style: const TextStyle(
+            color: AppColors.textDark,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+          ),
+          overflow: TextOverflow.ellipsis,
         ),
       ],
     );

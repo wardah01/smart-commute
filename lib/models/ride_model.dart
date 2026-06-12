@@ -11,10 +11,10 @@ class RideModel {
   final String date;
   final String time;
   final double pricePerPassenger;
-  final int seatsOffered;      
-  final int seatsRemaining;      
-  final List<String> bookedUserIds; 
-  final String rideStatus;        
+  final int seatsOffered;
+  final int seatsRemaining;
+  final List<String> bookedUserIds;
+  final String rideStatus;
   final String notes;
   final Timestamp departureTime;
   final Timestamp? createdAt;
@@ -45,9 +45,9 @@ class RideModel {
       'driverId': driverId,
       'driverName': driverName,
       'vehicleId': vehicleId,
-      'leavingFrom': leavingFrom,
+      'leavingFrom': leavingFrom.trim().toLowerCase(),
       'stopovers': stopovers,
-      'goingTo': goingTo,
+      'goingTo': goingTo.trim().toLowerCase(),
       'date': date,
       'time': time,
       'pricePerPassenger': pricePerPassenger,
@@ -76,7 +76,7 @@ class RideModel {
       seatsOffered: map['seatsOffered'] ?? 0,
       seatsRemaining: map['seatsRemaining'] ?? 0,
       bookedUserIds: List<String>.from(map['bookedUserIds'] ?? const []),
-   rideStatus: map['status'] ?? map['rideStatus'] ?? 'available',
+      rideStatus: map['status'] ?? map['rideStatus'] ?? 'available',
       notes: map['notes'] ?? '',
       departureTime: map['departureTime'] as Timestamp,
       createdAt: map['createdAt'] as Timestamp?,
