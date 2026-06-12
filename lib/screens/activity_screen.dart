@@ -176,35 +176,29 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
   }
 
-  void _navigateToConversation({
-    required String bookingId,
-    required String driverId,
-    required String passengerId,
-    required String driverName,
-    required String passengerName,
-  }) {
-    final String? directUid = FirebaseAuth.instance.currentUser?.uid;
+ void _navigateToConversation({
+  required String bookingId,
+  required String driverId,
+  required String passengerId,
+  required String driverName,
+  required String passengerName,
+}) {
+  final User? fbUser = FirebaseAuth.instance.currentUser;
+  if (fbUser == null || fbUser.uid.isEmpty) return;
 
-    if (directUid == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Session expired. Please log in again.')),
-      );
-      return;
-    }
-
-    Navigator.pushNamed(
-      context,
-      ConversationScreen.id,
-      arguments: {
-        'bookingId': bookingId,
-        'currentUserId': directUid,
-        'driverId': driverId,
-        'passengerId': passengerId,
-        'driverName': driverName,
-        'passengerName': passengerName,
-      },
-    );
-  }
+  Navigator.pushNamed(
+    context,
+    ConversationScreen.id,
+    arguments: {
+      'bookingId': bookingId,
+      'currentUserId': fbUser.uid,
+      'driverId': driverId,
+      'passengerId': passengerId,
+      'driverName': driverName,
+      'passengerName': passengerName,
+    },
+  );
+}
 
   Future<void> _acceptBooking(BookingModel booking) async {
     debugPrint("✓ ACCEPT BOOKING TRIGGERED | Booking ID: ${booking.bookingId}");
@@ -409,14 +403,22 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   driverName: ride?.driverName ?? 'Driver',
                   detailsText: _bookingDetailsText(booking),
                   statusColor: _statusColor(booking.status),
-                  onChatPressed: () {
+                  onChatPressed: () async {
+                    // Fetch current user's actual name from Firestore
+                    final User? currentUser = FirebaseAuth.instance.currentUser;
+                    if (currentUser == null) return;
+
+                    final String currentUserName =
+                        await _fetchUserName(currentUser.uid);
+
+                    if (!mounted) return;
+
                     _navigateToConversation(
                       bookingId: booking.bookingId,
                       driverId: booking.driverId,
                       passengerId: booking.passengerId,
                       driverName: ride?.driverName ?? 'Driver',
-                      passengerName:
-                          'Me', // Since current user is the passenger
+                      passengerName: currentUserName,
                     );
                   },
                 );

@@ -1,6 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-// 1. SAFE CHAT ROOM MODEL (For the Chats Screen Inbox)
 class ChatRoomModel {
   final String bookingId;
   final String driverId;
@@ -23,25 +22,20 @@ class ChatRoomModel {
   });
 
   factory ChatRoomModel.fromDocument(DocumentSnapshot doc) {
-    // 1. Safely cast data to map, fallback to empty map if null
     final data = doc.data() as Map<String, dynamic>? ?? {};
 
-    // 2. Safe parsing for the participantIds dynamic array
-    List<String> parsedParticipants = [];
-    if (data['participantIds'] is List) {
-      parsedParticipants = (data['participantIds'] as List)
-          .map((item) => item.toString())
-          .toList();
-    }
+    // 1. Safely cast the participantIds dynamic list to a clean String List
+    final List<dynamic> rawParticipants = data['participantIds'] as List<dynamic>? ?? [];
+    final List<String> parsedParticipants = rawParticipants.map((id) => id.toString()).toList();
 
-    // 3. Safe extraction for the lastMessageTime Timestamp
-    Timestamp parsedTime = Timestamp.now();
-    if (data['lastMessageTime'] is Timestamp) {
-      parsedTime = data['lastMessageTime'] as Timestamp;
-    }
+    // 2. Safely capture the timestamp with a fallback for local latency during server writes
+    final Timestamp parsedTime = data['lastMessageTime'] is Timestamp 
+        ? data['lastMessageTime'] as Timestamp 
+        : Timestamp.now(); // Fallback to current device time if Firestore hasn't returned server time yet
 
     return ChatRoomModel(
-      bookingId: doc.id,
+      // FIXED: Read bookingId out of the metadata map object payload, NOT the root document string path!
+      bookingId: (data['bookingId'] ?? '').toString(), 
       driverId: (data['driverId'] ?? '').toString(),
       passengerId: (data['passengerId'] ?? '').toString(),
       participantIds: parsedParticipants,

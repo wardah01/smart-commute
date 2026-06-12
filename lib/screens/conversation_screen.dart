@@ -1,8 +1,9 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:smart_commute/models/chat_room_model.dart'; // Ensure this targets your combined ChatRoom & MessageModel location
 import 'package:smart_commute/models/message_model.dart';
-import 'package:smart_commute/services/chat_service.dart'; // Imported your new service layer
+import 'package:smart_commute/services/chat_service.dart';
+import 'package:smart_commute/theme/app_colors.dart';
+import 'package:smart_commute/utils/timeformatter.dart'; 
 
 class ConversationScreen extends StatefulWidget {
   static const String id = 'conversation_screen';
@@ -14,8 +15,8 @@ class ConversationScreen extends StatefulWidget {
 
 class _ConversationScreenState extends State<ConversationScreen> {
   final TextEditingController _messageController = TextEditingController();
-  // 1. Initialize your custom ChatService instance
   final ChatService _chatService = ChatService();
+  
 
   @override
   Widget build(BuildContext context) {
@@ -30,8 +31,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
     final String driverName = (args['driverName'] ?? 'Driver').toString();
     final String passengerName = (args['passengerName'] ?? 'Passenger').toString();
 
-    // Defensive validation step
-    if (bookingId.isEmpty || currentUserId.isEmpty) {
+    // Defensive validation step - Updated to verify participant IDs exist
+    if (currentUserId.isEmpty || driverId.isEmpty || passengerId.isEmpty) {
       return const Scaffold(
         body: Center(child: Text("Error loading conversation parameters.")),
       );
@@ -45,7 +46,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       if (text.isEmpty) return;
       _messageController.clear();
 
-      // 2. Divert database write orchestration straight to your isolated Service component
+      // Divert database write orchestration straight to your isolated Service component
       await _chatService.sendChatMessage(
         bookingId: bookingId,
         senderId: currentUserId,
@@ -58,13 +59,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(chatPartnerName)),
+      appBar: AppBar(title: Text(chatPartnerName),
+      centerTitle: false
+      ),
       body: Column(
         children: [
           Expanded(
             child: StreamBuilder<QuerySnapshot>(
-              // 3. Updated stream declaration to use the clean service method path
-              stream: _chatService.getMessagesStream(bookingId),
+              stream: _chatService.getMessagesStream(driverId, passengerId),
               builder: (context, snapshot) {
                 if (!snapshot.hasData) return const Center(child: CircularProgressIndicator());
 
@@ -76,16 +78,56 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     final message = MessageModel.fromDocument(docs[index]);
                     final isMe = message.senderId == currentUserId;
 
+                    // Parse and format the timestamp safely using our helper rule
+                    // Ensure your MessageModel maps data['timestamp'] to message.timestamp
+                    final String formattedTime = message.timestamp is Timestamp 
+                        ? TimeFormatter.formatTimestamp(message.timestamp as Timestamp)
+                        : '';
+
                     return Align(
                       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Container(
-                        margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: isMe ? Colors.teal[100] : Colors.grey[300],
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(message.text),
+                      child: Column(
+                        crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+                        children: [
+                          // 1. THE CHAT BUBBLE CONTEXT BOX
+                          Container(
+                            margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
+                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                            decoration: BoxDecoration(
+                              color: isMe ? AppColors.primary : AppColors.surfaceDark,
+                              borderRadius: BorderRadius.only(
+                                topLeft: const Radius.circular(16),
+                                topRight: const Radius.circular(16),
+                                bottomLeft: Radius.circular(isMe ? 16 : 4),  // Chat tail effect
+                                bottomRight: Radius.circular(isMe ? 4 : 16), // Chat tail effect
+                              ),
+                            ),
+                            child: Text(
+                              message.text,
+                              style: TextStyle(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          
+                          // 2. THE TINY TIMESTAMP ACCENT CAPTION
+                          if (formattedTime.isNotEmpty)
+                            Padding(
+                              padding: EdgeInsets.only(
+                                left: isMe ? 0 : 16, 
+                                right: isMe ? 16 : 0, 
+                                bottom: 6,
+                              ),
+                              child: Text(
+                                formattedTime,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: Colors.grey[500],
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     );
                   },
@@ -94,20 +136,18 @@ class _ConversationScreenState extends State<ConversationScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _messageController,
-                    decoration: const InputDecoration(
-                      hintText: "Discuss price, stopovers...",
-                      border: OutlineInputBorder(),
-                    ),
-                  ),
+            padding: const EdgeInsets.all(12.0),
+            child: TextField(
+              controller: _messageController,
+              decoration: InputDecoration(
+                hintText: "Discuss price, stopovers...",
+                border: OutlineInputBorder(
+             borderRadius: BorderRadius.circular(30.0),
+             borderSide: BorderSide.none,
                 ),
-                IconButton(icon: const Icon(Icons.send), onPressed: _sendMessage),
-              ],
+                suffixIcon: IconButton(icon: const Icon(Icons.send), onPressed: _sendMessage),
+              ),
+                        
             ),
           ),
         ],
