@@ -331,7 +331,7 @@ class _RideTileState extends State<RideTile> {
             child: OutlinedButton.icon(
               onPressed: () {
             
-                Navigator.pushNamed(context, ChatScreen.id);
+                Navigator.pushNamed(context, ChatsScreen.id);
               },
               icon: const Icon(Icons.chat_bubble_outline),
               label: const Text(

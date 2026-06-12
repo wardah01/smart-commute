@@ -19,7 +19,7 @@ class _MainAppShellState extends State<MainAppShell> {
   final List<Widget> _pages = [
     const SearchRideScreen(), // Index 0
     const PostRideScreen(), // Index 1
-    const ChatScreen(), // Index 2
+    const ChatsScreen(), // Index 2
     const ActivityScreen(),
     // Index 3
   ];

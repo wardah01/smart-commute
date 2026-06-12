@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:smart_commute/screens/activity_screen.dart';
 import 'package:smart_commute/screens/chat_screen.dart';
+import 'package:smart_commute/screens/conversation_screen.dart';
 import 'package:smart_commute/screens/main_app_shell.dart';
 import 'package:smart_commute/screens/post_ride_screen.dart';
 import 'package:smart_commute/screens/register_vehicle_screen.dart';
@@ -36,20 +37,23 @@ class MyApp extends StatelessWidget {
       theme: AppThemeData.darkTheme,
 
       initialRoute: SplashScreen.id,
-      routes: {
-        AuthWrapper.id: (context) => AuthWrapper(),
-        SplashScreen.id: (context) => SplashScreen(),
-        LoginScreen.id: (context) => LoginScreen(),
-        SignupScreen.id: (context) => SignupScreen(),
-        HomeScreen.id: (context) => HomeScreen(),
-        PostRideScreen.id: (context) => PostRideScreen(),
-        SearchRideScreen.id: (context) => SearchRideScreen(),
-        ChatScreen.id: (context) => ChatScreen(),
-        MainAppShell.id: (context) => MainAppShell(),
-        RegisterVehicleScreen.id: (context) => RegisterVehicleScreen(),
-        ActivityScreen.id: (context) => ActivityScreen(),
-        NotificationScreen.id: (context) => NotificationScreen(),
-      },
+     routes: {
+  AuthWrapper.id: (context) => AuthWrapper(),
+  SplashScreen.id: (context) => SplashScreen(),
+  LoginScreen.id: (context) => LoginScreen(),
+  SignupScreen.id: (context) => SignupScreen(),
+  HomeScreen.id: (context) => HomeScreen(),
+  PostRideScreen.id: (context) => PostRideScreen(),
+  SearchRideScreen.id: (context) => SearchRideScreen(),
+  MainAppShell.id: (context) => MainAppShell(),
+  RegisterVehicleScreen.id: (context) => RegisterVehicleScreen(),
+  ActivityScreen.id: (context) => ActivityScreen(),
+  NotificationScreen.id: (context) => NotificationScreen(),
+  
+  // Clean initialization without any hardcoded placeholder strings
+  ChatsScreen.id: (context) => const ChatsScreen(),
+  ConversationScreen.id: (context) => const ConversationScreen(),
+},
     );
   }
 }

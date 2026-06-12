@@ -1,8 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_commute/models/booking_model.dart';
 import 'package:smart_commute/models/ride_model.dart';
 import 'package:smart_commute/screens/chat_screen.dart';
+import 'package:smart_commute/screens/conversation_screen.dart';
 import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/services/booking_service.dart';
 import 'package:smart_commute/services/notification_service.dart';
@@ -174,20 +176,47 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
   }
 
-  void openChat(String passengerId) {
-    Navigator.pop(context);
-    Navigator.pushNamed(context, ChatScreen.id);
+  void _navigateToConversation({
+    required String bookingId,
+    required String driverId,
+    required String passengerId,
+    required String driverName,
+    required String passengerName,
+  }) {
+    final String? directUid = FirebaseAuth.instance.currentUser?.uid;
+
+    if (directUid == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Session expired. Please log in again.')),
+      );
+      return;
+    }
+
+    Navigator.pushNamed(
+      context,
+      ConversationScreen.id,
+      arguments: {
+        'bookingId': bookingId,
+        'currentUserId': directUid,
+        'driverId': driverId,
+        'passengerId': passengerId,
+        'driverName': driverName,
+        'passengerName': passengerName,
+      },
+    );
   }
 
- Future<void> _acceptBooking(BookingModel booking) async {
+  Future<void> _acceptBooking(BookingModel booking) async {
     debugPrint("✓ ACCEPT BOOKING TRIGGERED | Booking ID: ${booking.bookingId}");
     debugPrint("✓ Passenger ID (receiverId): ${booking.passengerId}");
-    
+
     if (booking.passengerId.isEmpty) {
       debugPrint("✗ ERROR: receiverId is empty! Notification aborted.");
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Booking data incomplete. Cannot accept.')),
+        const SnackBar(
+          content: Text('Booking data incomplete. Cannot accept.'),
+        ),
       );
       return;
     }
@@ -216,39 +245,48 @@ class _ActivityScreenState extends State<ActivityScreen> {
         destination: booking.goingTo,
         seatsCount: booking.seatsBooked,
       );
-      debugPrint("✓ Contextual notification sent to passenger: ${booking.passengerId}");
+      debugPrint(
+        "✓ Contextual notification sent to passenger: ${booking.passengerId}",
+      );
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Booking confirmed & passenger notified.')),
+        const SnackBar(
+          content: Text('Booking confirmed & passenger notified.'),
+        ),
       );
     } catch (e) {
       debugPrint("✗ EXCEPTION: $e");
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
 
   Future<void> _rejectBooking(String bookingId, String passengerId) async {
     debugPrint("✓ REJECT BOOKING TRIGGERED | Booking ID: $bookingId");
     debugPrint("✓ Passenger ID (receiverId): $passengerId");
-    
+
     if (passengerId.isEmpty) {
       debugPrint("✗ ERROR: receiverId is empty! Notification aborted.");
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Booking data incomplete. Cannot reject.')),
+        const SnackBar(
+          content: Text('Booking data incomplete. Cannot reject.'),
+        ),
       );
       return;
     }
 
     try {
       // Fetch booking item first to grab route info before it gets modified/hidden
-      final bookingSnapshot = await _db.collection('bookings').doc(bookingId).get();
+      final bookingSnapshot = await _db
+          .collection('bookings')
+          .doc(bookingId)
+          .get();
       final bookingData = bookingSnapshot.data() ?? {};
-      
+
       debugPrint("→ Calling BookingService.rejectBookingRequest()");
       await _bookingService.rejectBookingRequest(bookingId);
       debugPrint("✓ Booking service success");
@@ -267,7 +305,9 @@ class _ActivityScreenState extends State<ActivityScreen> {
         destination: bookingData['goingTo'] ?? '',
         seatsCount: bookingData['seatsBooked'] ?? 1,
       );
-      debugPrint("✓ Contextual decline notification sent to passenger: $passengerId");
+      debugPrint(
+        "✓ Contextual decline notification sent to passenger: $passengerId",
+      );
 
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -276,11 +316,12 @@ class _ActivityScreenState extends State<ActivityScreen> {
     } catch (e) {
       debugPrint("✗ EXCEPTION: $e");
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
+
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -295,13 +336,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
             style: TextStyle(fontWeight: FontWeight.bold),
           ),
           centerTitle: true,
- actions: [
-        
-        
-        const NotificationBadgeIcon(iconColor: Colors.white),
-        const SizedBox(width: 10), // Clean spacing padding
-      
-        ],
+          actions: [
+            const NotificationBadgeIcon(iconColor: Colors.white),
+            const SizedBox(width: 10), // Clean spacing padding
+          ],
           bottom: const TabBar(
             indicatorColor: AppColors.primary,
             labelColor: AppColors.primary,
@@ -372,8 +410,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   detailsText: _bookingDetailsText(booking),
                   statusColor: _statusColor(booking.status),
                   onChatPressed: () {
-                    Navigator.pop(context);
-                    Navigator.pushNamed(context, ChatScreen.id);
+                    _navigateToConversation(
+                      bookingId: booking.bookingId,
+                      driverId: booking.driverId,
+                      passengerId: booking.passengerId,
+                      driverName: ride?.driverName ?? 'Driver',
+                      passengerName:
+                          'Me', // Since current user is the passenger
+                    );
                   },
                 );
               },
@@ -383,26 +427,6 @@ class _ActivityScreenState extends State<ActivityScreen> {
       },
     );
   }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
   Widget _buildDriverActivityView() {
     return StreamBuilder<List<RideModel>>(
@@ -457,7 +481,8 @@ class _ActivityScreenState extends State<ActivityScreen> {
               itemBuilder: (context, index) {
                 final ride = sortedRides[index];
                 final activeBookings = bookings.where((booking) {
-                  return booking.rideId == ride.rideId && booking.status.toLowerCase() != 'declined';
+                  return booking.rideId == ride.rideId &&
+                      booking.status.toLowerCase() != 'declined';
                 }).toList();
 
                 activeBookings.sort((a, b) {
@@ -469,10 +494,10 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   destination: ride.goingTo,
                   timeText: _rideTimeText(ride),
                   totalSeats: ride.seatsOffered,
-                  ride: ride, 
+                  ride: ride,
                   seatsRemaining: ride.seatsRemaining,
                   requestList: activeBookings.map((booking) {
-                    return _buildDriverRequestTile(booking,ride);
+                    return _buildDriverRequestTile(booking, ride);
                   }).toList(),
                 );
               },
@@ -483,7 +508,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
     );
   }
 
-  Widget _buildDriverRequestTile(BookingModel booking,RideModel ride) {
+  Widget _buildDriverRequestTile(BookingModel booking, RideModel ride) {
     return FutureBuilder<String>(
       future: _fetchUserName(booking.passengerId),
       builder: (context, snapshot) {
@@ -501,7 +526,15 @@ class _ActivityScreenState extends State<ActivityScreen> {
           onReject: () {
             _rejectBooking(booking.bookingId, booking.passengerId);
           },
-          onChat: () => openChat(booking.passengerId),
+          onChat: () {
+            _navigateToConversation(
+              bookingId: booking.bookingId,
+              driverId: booking.driverId,
+              passengerId: booking.passengerId,
+              driverName: ride.driverName.isEmpty ? 'Driver' : ride.driverName,
+              passengerName: passengerName,
+            );
+          },
         );
       },
     );
