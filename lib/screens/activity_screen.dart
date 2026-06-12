@@ -316,6 +316,39 @@ class _ActivityScreenState extends State<ActivityScreen> {
     }
   }
 
+// 1. Add this method inside your _ActivityScreenState class code block
+void _handlePassengerCancellation(BuildContext context, String bookingId) {
+  showDialog(
+    context: context,
+    builder: (context) => AlertDialog(
+      backgroundColor: AppColors.surfaceDark,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      title: const Row(
+        children: [
+          Icon(Icons.info_outline, color: AppColors.primary, size: 22),
+          SizedBox(width: 8),
+          Text(
+            'Policy Notice', 
+            style: TextStyle(color: AppColors.textDark, fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+        ],
+      ),
+      content: const Text(
+        'To maintain platform reliability and prevent last-minute driver strandings, bookings cannot be automatedly canceled within 2 hours of departure. \n\nPlease coordinate directly with your driver for manual adjustment.',
+        style: TextStyle(color: AppColors.textDarkSoft, fontSize: 14, height: 1.5),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text(
+            'UNDERSTOOD', 
+            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, letterSpacing: 0.5),
+          ),
+        ),
+      ],
+    ),
+  );
+}
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
@@ -404,7 +437,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   detailsText: _bookingDetailsText(booking),
                   statusColor: _statusColor(booking.status),
                   onChatPressed: () async {
-                    // Fetch current user's actual name from Firestore
+                  
                     final User? currentUser = FirebaseAuth.instance.currentUser;
                     if (currentUser == null) return;
 
@@ -421,6 +454,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                       passengerName: currentUserName,
                     );
                   },
+                  onCancelPressed: () => _handlePassengerCancellation(context, booking.bookingId),
                 );
               },
             );
