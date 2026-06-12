@@ -50,11 +50,32 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
                 final docs = snapshot.data?.docs ?? [];
         
-
                 if (docs.isEmpty) {
-          
                   return _buildNoMoreNotificationsFooter();
                 }
+
+                WidgetsBinding.instance.addPostFrameCallback((_) async {
+               
+                  final unreadDocs = docs.where((doc) {
+                    final data = doc.data() as Map<String, dynamic>?;
+                    return data != null && data['isRead'] == false;
+                  }).toList();
+
+           
+                  if (unreadDocs.isNotEmpty) {
+                    try {
+                      final WriteBatch batch = FirebaseFirestore.instance.batch();
+                      for (var doc in unreadDocs) {
+                        batch.update(doc.reference, {'isRead': true});
+                      }
+                      await batch.commit();
+                      debugPrint("Successfully marked ${unreadDocs.length} alerts as read!");
+                    } catch (e) {
+                      debugPrint("Error updating unread notification status: $e");
+                    }
+                  }
+                });
+              
 
                 final List<NotificationModel> todayItems = [];
                 final List<NotificationModel> earlierItems = [];
@@ -62,7 +83,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 for (var doc in docs) {
                   final model = NotificationModel.fromFirestore(doc);
                   
-                  // Verification filter matching step
+          
                   final now = DateTime.now();
                   bool isToday = model.timestamp.year == now.year && 
                                  model.timestamp.month == now.month && 
@@ -74,8 +95,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     earlierItems.add(model);
                   }
                 }
-
-      
 
                 return ListView(
                   physics: const BouncingScrollPhysics(),

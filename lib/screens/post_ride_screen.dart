@@ -2,7 +2,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_commute/models/ride_model.dart';
 import 'package:smart_commute/models/vehicle_model.dart';
-import 'package:smart_commute/screens/notification_screen.dart';
 import 'package:smart_commute/screens/register_vehicle_screen.dart';
 import 'package:smart_commute/services/auth_service.dart';
 import 'package:smart_commute/services/ride_service.dart';

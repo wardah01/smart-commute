@@ -2,7 +2,6 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_commute/models/ride_model.dart';
-import 'package:smart_commute/screens/notification_screen.dart';
 import 'package:smart_commute/services/ride_service.dart';
 import 'package:smart_commute/widgets/notification_badge_icon.dart';
 import 'package:smart_commute/widgets/search_form.dart';

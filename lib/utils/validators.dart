@@ -27,10 +27,15 @@ class Validators {
     if (value == null || value.isEmpty) {
       return 'Phone number is required';
     }
-
-    if (value.length < 11) {
-      return 'Enter a valid phone number';
+    if (value.trim().length != 11) {
+      return 'Phone number must be exactly 11 digits';
     }
+    
+    final isNumeric = RegExp(r'^[0-9]+$').hasMatch(value.trim());
+    if (!isNumeric) {
+      return 'Enter digits only';
+    }
+
     return null;
   }
 

@@ -35,7 +35,7 @@ class _SignupScreenState extends State<SignupScreen> {
   String? _selectedGender;
   bool _isLoading = false;
   File? _profileImageFile;
-
+bool _showGenderError = false;
   final List<String> professions = [
     'Business / Entrepreneur',
     'Corporate / Office Staff',
@@ -53,6 +53,21 @@ class _SignupScreenState extends State<SignupScreen> {
 
   void _handleSignup() async {
     if (_formKey.currentState!.validate()) {
+      if (_selectedGender == null || _selectedGender!.trim().isEmpty) {
+        setState(() {
+          _showGenderError = true; 
+        });
+        
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Please specify your gender'),
+            backgroundColor: Colors.redAccent,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+        return;
+      }
+
       setState(() => _isLoading = true);
       try {
         final String finalProfession = _isOtherSelected
@@ -320,62 +335,62 @@ class _SignupScreenState extends State<SignupScreen> {
                         ],
 
                         const SizedBox(height: 16),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              "Gender Identity",
-                              style: TextStyle(
-                                color: AppColors.textDarkHint,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            SizedBox(
-                              width: double.infinity,
-                              child: SegmentedButton<String>(
-                                emptySelectionAllowed: true,
-                                style: SegmentedButton.styleFrom(
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(14),
-                                  ),
-
-                                  selectedBackgroundColor: AppColors.primary,
-                                  selectedForegroundColor: AppColors.textDark,
-                                  foregroundColor: AppColors.textDarkHint,
-                                  side: BorderSide(
-                                    color: AppColors.overlayDarkSoft,
-                                  ),
-                                  backgroundColor: AppColors.surfaceDark,
-                                ),
-                                segments: const [
-                                  ButtonSegment(
-                                    value: 'Male',
-                                    label: Text('Male'),
-                                  ),
-                                  ButtonSegment(
-                                    value: 'Female',
-                                    label: Text('Female'),
-                                  ),
-                                  ButtonSegment(
-                                    value: 'Other',
-                                    label: Text('Other'),
-                                  ),
-                                ],
-                                selected: _selectedGender == null
-                                    ? <String>{}
-                                    : {_selectedGender!},
-                                onSelectionChanged: (newSelection) {
-                                  setState(() {
-                                    _selectedGender = newSelection.isEmpty
-                                        ? null
-                                        : newSelection.first;
-                                  });
-                                },
-                              ),
-                            ),
-                          ],
-                        ),
+                       Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    SizedBox(
+      width: double.infinity,
+      child: SegmentedButton<String>(
+        emptySelectionAllowed: true,
+        style: SegmentedButton.styleFrom(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          selectedBackgroundColor: AppColors.primary,
+          selectedForegroundColor: AppColors.textDark,
+          foregroundColor: AppColors.textDarkHint,
+          backgroundColor: AppColors.surfaceDark,
+          
+          // ✅ VISUAL POLISH: Flashes red if validator fails
+          side: BorderSide(
+            color: _showGenderError 
+                ? Colors.redAccent 
+                : AppColors.overlayDarkSoft,
+            width: _showGenderError ? 1.5 : 1.0,
+          ),
+        ),
+        segments: const [
+          ButtonSegment(value: 'Male', label: Text('Male')),
+          ButtonSegment(value: 'Female', label: Text('Female')),
+          ButtonSegment(value: 'Other', label: Text('Other')),
+        ],
+        selected: _selectedGender == null ? <String>{} : {_selectedGender!},
+        onSelectionChanged: (newSelection) {
+          setState(() {
+            _selectedGender = newSelection.isEmpty ? null : newSelection.first;
+            // Clear out error visual the absolute second they make a valid pick
+            if (_selectedGender != null) {
+              _showGenderError = false;
+            }
+          });
+        },
+      ),
+    ),
+    
+    // ✅ NEW: Explicit micro error label matching standard textformfield errors
+    if (_showGenderError)
+      const Padding(
+        padding: EdgeInsets.only(left: 12.0, top: 6.0),
+        child: Text(
+          'Gender is required',
+          style: TextStyle(
+            color: Colors.redAccent,
+            fontSize: 12,
+          ),
+        ),
+      ),
+  ],
+),
 
                         const SizedBox(height: 20),
 

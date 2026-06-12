@@ -1,6 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_commute/models/booking_model.dart';
+import 'package:smart_commute/screens/conversation_screen.dart';
 import 'package:smart_commute/services/notification_service.dart';
 import 'package:smart_commute/services/vehicle_service.dart';
 import 'package:smart_commute/services/booking_service.dart';
@@ -47,6 +49,31 @@ class _RideTileState extends State<RideTile> {
     final data = snapshot.data();
     return (data?['seatsRemaining'] as num?)?.toInt() ?? widget.ride.seatsRemaining;
   }
+ 
+
+void _navigateToConversation({
+  required String bookingId,
+  required String driverId,
+  required String passengerId,
+  required String driverName,
+  required String passengerName,
+}) {
+  final User? fbUser = FirebaseAuth.instance.currentUser;
+  if (fbUser == null || fbUser.uid.isEmpty) return;
+
+  Navigator.pushNamed(
+    context,
+    ConversationScreen.id,
+    arguments: {
+      'bookingId': bookingId,
+      'currentUserId': fbUser.uid,
+      'driverId': driverId,
+      'passengerId': passengerId,
+      'driverName': driverName,
+      'passengerName': passengerName,
+    },
+  );
+}
 
   @override
   Widget build(BuildContext context) {
@@ -329,9 +356,35 @@ class _RideTileState extends State<RideTile> {
           return SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () {
-            
-                Navigator.pushNamed(context, ChatsScreen.id);
+              onPressed: () async {
+                // Fetch current passenger ID
+                final passengerId = AuthService().getCurrentUserId();
+                if (passengerId == null || passengerId.isEmpty) {
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('User session expired. Please log in again.')),
+                  );
+                  return;
+                }
+
+        
+                final userDoc = await _db.collection('users').doc(passengerId).get();
+                final userData = userDoc.data();
+                final firstName = (userData?['firstName'] ?? '').toString().trim();
+                final lastName = (userData?['lastName'] ?? '').toString().trim();
+                final passengerName = '$firstName $lastName'.trim().isEmpty 
+                    ? 'Passenger' 
+                    : '$firstName $lastName'.trim();
+
+                if (!mounted) return;
+
+                _navigateToConversation(
+                  bookingId: widget.ride.rideId,
+                  driverId: widget.ride.driverId,
+                  passengerId: passengerId,
+                  driverName: widget.ride.driverName.isNotEmpty ? widget.ride.driverName : 'Driver',
+                  passengerName: passengerName,
+                );
               },
               icon: const Icon(Icons.chat_bubble_outline),
               label: const Text(
