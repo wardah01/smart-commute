@@ -10,6 +10,7 @@ class SearchForm extends StatelessWidget {
   final VoidCallback onSearch;
   final String? Function(String?)? leavingValidator;
   final String? Function(String?)? goingValidator;
+  final VoidCallback? onFieldsChanged;
 
   const SearchForm({
     super.key,
@@ -20,6 +21,7 @@ class SearchForm extends StatelessWidget {
     required this.onSearch,
     this.leavingValidator,
     this.goingValidator,
+    this.onFieldsChanged,
   });
 
   @override
@@ -40,6 +42,7 @@ class SearchForm extends StatelessWidget {
               TextFormField(
                 controller: leavingFromController,
                 validator: leavingValidator,
+                onChanged: (_) => onFieldsChanged?.call(),
                 decoration: const InputDecoration(
                   hintText: 'City, street, or station',
                   prefixIcon: Icon(
@@ -54,6 +57,7 @@ class SearchForm extends StatelessWidget {
               TextFormField(
                 controller: goingToController,
                 validator: goingValidator,
+                onChanged: (_) => onFieldsChanged?.call(),
                 decoration: const InputDecoration(
                   hintText: 'Enter your destination',
                   prefixIcon: Icon(

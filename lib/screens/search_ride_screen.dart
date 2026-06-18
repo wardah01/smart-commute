@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smart_commute/models/ride_model.dart';
 import 'package:smart_commute/services/ride_service.dart';
+import 'package:smart_commute/utils/debouncer.dart';
 import 'package:smart_commute/widgets/notification_badge_icon.dart';
 import 'package:smart_commute/widgets/search_form.dart';
 import 'package:smart_commute/widgets/recent_searches.dart';
@@ -27,6 +28,8 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   final _formKey = GlobalKey<FormState>();
   final RideService _rideService = RideService();
   static const EdgeInsets _sectionInset = EdgeInsets.only(left: 14.0);
+
+final _debouncer = Debouncer(delay: const Duration(milliseconds: 500));
 
   List<RideModel> _searchResults = [];
   bool _isSearching = false;
@@ -109,7 +112,71 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
   void dispose() {
     _leavingFromController.dispose();
     _goingToController.dispose();
+    _debouncer.dispose();
     super.dispose();
+  }
+
+
+  void _onFieldsChanged() {
+    final origin = _leavingFromController.text.trim();
+    final destination = _goingToController.text.trim();
+
+    if (origin.isEmpty || destination.isEmpty) {
+      setState(() {
+        _searchResults = [];
+        _hasSearched = false;
+      });
+      return;
+    }
+
+    _debouncer.run(() {
+      _executeSearchQuery(origin, destination, saveHistory: false);
+    });
+  }
+
+  Future<void> _executeSearchQuery(String origin, String destination, {required bool saveHistory}) async {
+
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isSearching = true;
+      _hasSearched = true;
+    });
+
+    if (saveHistory) {
+      _saveToSearchHistory(origin, destination);
+    }
+
+    try {
+
+      final results = await _rideService.searchAvailableRides(
+        origin: origin,
+        destination: destination,
+      );
+
+      if (!mounted) return;
+
+      final currentUserId = FirebaseAuth.instance.currentUser?.uid;
+
+      setState(() {
+        _searchResults = results.where((ride) => ride.driverId != currentUserId).toList();
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _searchResults = [];
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Search failed: ${e.toString()}')),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isSearching = false;
+        });
+      }
+    }
   }
 
   Widget _guideItem(IconData icon, String title, String subtitle) {
@@ -138,7 +205,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
 
     final origin = _leavingFromController.text.trim();
     final destination = _goingToController.text.trim();
-
+   await _executeSearchQuery(origin, destination, saveHistory: true);
     setState(() {
       _isSearching = true;
       _hasSearched = true;
@@ -211,6 +278,7 @@ class _SearchRideScreenState extends State<SearchRideScreen> {
                 onSearch: _onSearchPressed,
                 leavingValidator: Validators.validateLocation,
                 goingValidator: Validators.validateLocation,
+                onFieldsChanged: _onFieldsChanged,
               ),
               const SizedBox(height: 20),
               if (_isSearching)
