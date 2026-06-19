@@ -14,7 +14,7 @@ class RideModel {
   final int seatsOffered;
   final int seatsRemaining;
   final List<String> bookedUserIds;
-  final String rideStatus;
+  final String rideStatus; 
   final String notes;
   final Timestamp departureTime;
   final Timestamp? createdAt;
@@ -54,7 +54,7 @@ class RideModel {
       'seatsOffered': seatsOffered,
       'seatsRemaining': seatsRemaining,
       'bookedUserIds': bookedUserIds,
-      'rideStatus': rideStatus,
+      'rideStatus': rideStatus, 
       'notes': notes,
       'departureTime': departureTime,
       'createdAt': createdAt ?? FieldValue.serverTimestamp(),
@@ -76,7 +76,7 @@ class RideModel {
       seatsOffered: map['seatsOffered'] ?? 0,
       seatsRemaining: map['seatsRemaining'] ?? 0,
       bookedUserIds: List<String>.from(map['bookedUserIds'] ?? const []),
-      rideStatus: map['status'] ?? map['rideStatus'] ?? 'available',
+      rideStatus: map['rideStatus'] ?? 'available', 
       notes: map['notes'] ?? '',
       departureTime: map['departureTime'] as Timestamp,
       createdAt: map['createdAt'] as Timestamp?,

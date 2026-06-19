@@ -1,9 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_commute/models/ride_model.dart';
+import 'package:smart_commute/services/notification_service.dart';
 import 'package:smart_commute/theme/app_colors.dart';
 import 'package:smart_commute/utils/string_extentions.dart';
 import 'package:smart_commute/widgets/seats_info_pill.dart';
+
 
 class DriverRideCard extends StatelessWidget {
   final String origin;
@@ -25,12 +27,58 @@ class DriverRideCard extends StatelessWidget {
     required this.ride,
   });
 
+  // Helper method to handle database changes and notifications smoothly
+Future<void> _updateRideStatusAndNotify({
+    required String rideId,
+    required String targetStatus,
+    required String notificationType,
+  }) async {
+    try {
+      debugPrint("→ Updating rideStatus to '$targetStatus' for rideId: $rideId");
+      
+      // 1. Update unified status field in Firestore
+      await FirebaseFirestore.instance
+          .collection('rides')
+          .doc(rideId)
+          .update({'rideStatus': targetStatus});
+      debugPrint("✓ Ride status successfully updated in Firestore");
+
+      // 2. Fetch all passengers holding confirmed bookings for this trip
+      final bookingsSnapshot = await FirebaseFirestore.instance
+          .collection('bookings')
+          .where('rideId', isEqualTo: rideId)
+          .where('status', isEqualTo: 'confirmed')
+          .get();
+
+      // 3. Distribute rich notifications to passengers sequentially
+      for (var doc in bookingsSnapshot.docs) {
+        final bookingData = doc.data();
+        final passengerId = bookingData['passengerId'] ?? '';
+        
+        if (passengerId.isNotEmpty) {
+          debugPrint("→ Dispatching rich notification to passenger: $passengerId");
+          
+          await NotificationService.sendNotification(
+            receiverId: passengerId,
+            type: notificationType,
+            passengerName: bookingData['passengerName'] ?? 'Passenger',
+            driverName: ride.driverName,
+            origin: ride.leavingFrom,
+            destination: ride.goingTo,
+            seatsCount: bookingData['seatsBooked'] ?? 1,
+          );
+          
+          debugPrint("✓ Rich notification delivered to $passengerId");
+        }
+      }
+    } catch (e) {
+      debugPrint("✗ EXCEPTION in ride lifecycle update flow: $e");
+    }
+  }
   @override
   Widget build(BuildContext context) {
     final requestCount = requestList.length;
-    final requestText = requestCount == 1
-        ? '1 request'
-        : '$requestCount requests';
+    final requestText = requestCount == 1 ? '1 request' : '$requestCount requests';
 
     return Card(
       color: AppColors.surfaceDark,
@@ -131,9 +179,9 @@ class DriverRideCard extends StatelessWidget {
               )
             else
               Column(children: requestList),
-
-        
             const SizedBox(height: 16),
+            
+            // Render view dynamically using our unified string field
             if (ride.rideStatus.toLowerCase() == 'started') ...[
               // Red FINISH RIDE pill
               SizedBox(
@@ -141,14 +189,16 @@ class DriverRideCard extends StatelessWidget {
                 height: 48,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFEF4444), // Red pill
+                    backgroundColor: const Color(0xFFEF4444),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                   ),
                   onPressed: () async {
-                    await FirebaseFirestore.instance
-                        .collection('rides')
-                        .doc(ride.rideId)
-                        .update({'status': 'completed'}); // Updates 'status' on backend
+                    await _updateRideStatusAndNotify(
+                      rideId: ride.rideId,
+                      targetStatus: 'completed',
+                      notificationType: 'trip_completed',
+                     
+                    );
                   },
                   child: const Text(
                     'FINISH RIDE',
@@ -180,20 +230,22 @@ class DriverRideCard extends StatelessWidget {
                 ),
               ),
             ] else ...[
-              // Green START RIDE pill (for 'available', 'active', or any other status)
+              // Green START RIDE pill (for default state: 'available')
               SizedBox(
                 width: double.infinity,
                 height: 48,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF22C55E), // Green pill
+                    backgroundColor: const Color(0xFF22C55E),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                   ),
                   onPressed: () async {
-                    await FirebaseFirestore.instance
-                        .collection('rides')
-                        .doc(ride.rideId)
-                        .update({'status': 'started'}); // Updates 'status' on backend
+                    await _updateRideStatusAndNotify(
+                      rideId: ride.rideId,
+                      targetStatus: 'started',
+                      notificationType: 'trip_started',
+                   
+                    );
                   },
                   child: const Text(
                     'START RIDE',
@@ -206,10 +258,6 @@ class DriverRideCard extends StatelessWidget {
                 ),
               ),
             ],
-
-
-
-
           ],
         ),
       ),

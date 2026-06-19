@@ -45,6 +45,11 @@ class NotificationTile extends StatelessWidget {
         displayTitle = 'Trip Started';
         displayBody = '${notification.driverName} has started the trip from ${notification.origin.toString().toTitleCase()} to ${notification.destination.toString().toTitleCase()}.';
         break;
+      case 'trip_completed':
+        leadingIcon = const Icon(Icons.stars_rounded, color: Color(0xFF22C55E), size: 22); // Vibrant green star/badge icon
+        displayTitle = 'Trip Completed';
+        displayBody = 'You have safely arrived at ${notification.destination.toString().toTitleCase()}. Thank you for traveling with ${notification.driverName}!';
+        break;
 
       default:
         leadingIcon = const Icon(Icons.notifications_none, color: Colors.grey, size: 22);
