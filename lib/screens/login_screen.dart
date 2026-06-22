@@ -39,9 +39,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
-    // else {
-    //   print("Login failed: UI showing red error messages");
-    // }s
+   
   }
 
   @override
