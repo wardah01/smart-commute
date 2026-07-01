@@ -32,7 +32,7 @@ class _SplashScreenState extends State<SplashScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Icon(
-                Icons.groups_rounded,
+                Icons.directions_car_filled,
                 size: 100,
                 color: AppColors.textDark,
               ),

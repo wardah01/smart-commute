@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/foundation.dart';
 import 'package:smart_commute/models/user_model.dart';
@@ -10,6 +11,7 @@ import 'package:smart_commute/models/user_model.dart';
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+final FirebaseMessaging _messaging = FirebaseMessaging.instance;
   final FirebaseStorage _storage = FirebaseStorage.instance;
 
   Future<User?> signIn(String email, String password) async {
@@ -77,29 +79,38 @@ class AuthService {
     }
   }
 
+  Future<void> updateFCMTokenInFirestore() async {
+    try {
+    
+      String? uid = _auth.currentUser?.uid;
+      
+      if (uid == null) {
+        print("🔊 [AuthService]: No user authenticated. Skipping token update.");
+        return;
+      }
+
+      String? token = await _messaging.getToken();
+      
+      if (token != null) {
+        await _db.collection('users').doc(uid).set(
+          {'fcmToken': token},
+          SetOptions(merge: true),
+        );
+        print("🔊 [AuthService]: FCM Token updated successfully.");
+      } else {
+        print("❌ [AuthService]: Firebase Messaging returned a null token.");
+      }
+    } catch (e) {
+      print("❌ [AuthService] Failed to update FCM token: $e");
+    }
+  }
   Future<void> signOut() async {
     await _auth.signOut();
   }
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  Future<String?> _uploadProfileImage({
-    required String userId,
-    File? profileImageFile,
-  }) async {
-    if (profileImageFile == null) {
-      return null;
-    }
-
-    final imageRef = _storage.ref().child(
-      'profile_images/$userId/${DateTime.now().millisecondsSinceEpoch}.jpg',
-    );
-
-    final snapshot = await imageRef
-        .putFile(profileImageFile)
-        .timeout(const Duration(seconds: 20));
-    return snapshot.ref.getDownloadURL();
-  }
+  
 
   String? getCurrentUserId() {
     return FirebaseAuth.instance.currentUser?.uid;
