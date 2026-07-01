@@ -56,14 +56,12 @@ class HomeScreen extends StatelessWidget {
                   .doc(currentUser.uid)
                   .snapshots(),
               builder: (context, snapshot) {
-                // Return an empty space fallback if the stream hasn't emitted data yet
                 if (!snapshot.hasData) {
                   return const SizedBox(height: 44);
                 }
 
                 final userData = snapshot.data?.data();
                 final name = userData?['firstName'] ?? 'User';
-                // ✅ Updated to look for your correct local path field key
                 final imageUrl = userData?['profileImageUrl']?.toString() ?? '';
 
                 return Row(
@@ -71,7 +69,6 @@ class HomeScreen extends StatelessWidget {
                     CircleAvatar(
                       radius: 22,
                       backgroundColor: AppColors.surfaceDark,
-                      // ✅ Updated to load directly from your phone's storage
                       backgroundImage: imageUrl.isNotEmpty
                           ? FileImage(File(imageUrl)) as ImageProvider
                           : null,
@@ -169,40 +166,43 @@ class HomeChoiceCard extends StatelessWidget {
           border: Border.all(color: AppColors.borderDark),
         ),
         child: SingleChildScrollView(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: iconColor.withOpacity(0.1),
-                  shape: BoxShape.circle,
+          child: Padding(
+            padding: const EdgeInsets.all(20.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: iconColor.withOpacity(0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 44, color: iconColor),
                 ),
-                child: Icon(icon, size: 44, color: iconColor),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 26,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textDark,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 40),
-                child: Text(
-                  subtitle,
-                  textAlign: TextAlign.center,
+                const SizedBox(height: 20),
+                Text(
+                  title,
                   style: const TextStyle(
-                    color: AppColors.textDarkSoft,
-                    fontSize: 13,
-                    height: 1.4,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textDark,
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 10),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 40),
+                  child: Text(
+                    subtitle,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      color: AppColors.textDarkSoft,
+                      fontSize: 13,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

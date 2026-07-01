@@ -1,3 +1,6 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:smart_commute/screens/home_screen.dart';
 import 'package:smart_commute/screens/signup_screen.dart';
@@ -30,16 +33,17 @@ class _LoginScreenState extends State<LoginScreen> {
         final user = await AuthService().signIn(email, password);
         if (user != null) {
           print("Login Successful for: ${user.email}");
-
+          await AuthService().updateFCMTokenInFirestore();
+          if (!mounted) return;
           Navigator.pushReplacementNamed(context, HomeScreen.id);
         }
       } catch (e) {
+        if (!mounted) return;
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text(e.toString())));
       }
     }
-   
   }
 
   @override

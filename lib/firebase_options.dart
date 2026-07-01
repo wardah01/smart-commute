@@ -56,7 +56,6 @@ class DefaultFirebaseOptions {
     projectId: 'smart-commute-c7b83',
     storageBucket: 'smart-commute-c7b83.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyCZIBkwl-CAqJcia8jGb933OOp9zrFlZLM',
     appId: '1:681495160594:ios:a9dd86e70c6daddf5275cb',
@@ -65,7 +64,6 @@ class DefaultFirebaseOptions {
     storageBucket: 'smart-commute-c7b83.firebasestorage.app',
     iosBundleId: 'com.example.smartCommute',
   );
-
   static const FirebaseOptions macos = FirebaseOptions(
     apiKey: 'AIzaSyCZIBkwl-CAqJcia8jGb933OOp9zrFlZLM',
     appId: '1:681495160594:ios:a9dd86e70c6daddf5275cb',
