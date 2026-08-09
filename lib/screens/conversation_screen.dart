@@ -74,63 +74,106 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 return ListView.builder(
                   reverse: true,
                   itemCount: docs.length,
-                  itemBuilder: (context, index) {
-                    final message = MessageModel.fromDocument(docs[index]);
-                    final isMe = message.senderId == currentUserId;
+                itemBuilder: (context, index) {
+  final message = MessageModel.fromDocument(docs[index]);
+  final isMe = message.senderId == currentUserId;
 
-                    // Parse and format the timestamp safely using our helper rule
-                    // Ensure your MessageModel maps data['timestamp'] to message.timestamp
-                    final String formattedTime = message.timestamp is Timestamp 
-                        ? TimeFormatter.formatTimestamp(message.timestamp as Timestamp)
-                        : '';
+  final String formattedTime = message.timestamp is Timestamp 
+      ? TimeFormatter.formatTimestamp(message.timestamp as Timestamp)
+      : '';
 
-                    return Align(
-                      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-                      child: Column(
-                        crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-                        children: [
-                          // 1. THE CHAT BUBBLE CONTEXT BOX
-                          Container(
-                            margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
-                            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-                            decoration: BoxDecoration(
-                              color: isMe ? AppColors.primary : AppColors.surfaceDark,
-                              borderRadius: BorderRadius.only(
-                                topLeft: const Radius.circular(16),
-                                topRight: const Radius.circular(16),
-                                bottomLeft: Radius.circular(isMe ? 16 : 4),  // Chat tail effect
-                                bottomRight: Radius.circular(isMe ? 4 : 16), // Chat tail effect
-                              ),
-                            ),
-                            child: Text(
-                              message.text,
-                              style: TextStyle(
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                          
-                          // 2. THE TINY TIMESTAMP ACCENT CAPTION
-                          if (formattedTime.isNotEmpty)
-                            Padding(
-                              padding: EdgeInsets.only(
-                                left: isMe ? 0 : 16, 
-                                right: isMe ? 16 : 0, 
-                                bottom: 6,
-                              ),
-                              child: Text(
-                                formattedTime,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  color: Colors.grey[500],
-                                  fontWeight: FontWeight.w400,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    );
-                  },
+  // Wrap the entire Align widget inside a GestureDetector
+  return GestureDetector(
+
+
+    
+    onLongPressStart: (LongPressStartDetails details) {
+      // Guardrail: Only the sender can delete their own messages
+      if (!isMe) return;
+
+      // Capture screen position vectors
+      final double left = details.globalPosition.dx;
+      final double top = details.globalPosition.dy;
+
+      // Drop down a context menu right under the thumb position
+      showMenu(
+        context: context,
+        position: RelativeRect.fromLTRB(left, top, left + 1, top + 1),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      
+        elevation: 8,
+        items: [
+          PopupMenuItem(
+            value: 'delete',
+            child: Row(
+              children: [
+                Icon(Icons.delete_outline_rounded, color: Colors.red.shade400, size: 20),
+                const SizedBox(width: 12),
+                const Text(
+                  'Unsend Message',
+                  style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ).then((selectedValue) {
+        if (selectedValue == 'delete') {
+  
+          _chatService.deleteMessage(
+            driverId: driverId,
+            passengerId: passengerId,
+            message: message,
+            );
+        }
+      });
+    },
+    child: Align(
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+      child: Column(
+        crossAxisAlignment: isMe ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        children: [
+          // 1. THE CHAT BUBBLE CONTEXT BOX
+          Container(
+            margin: const EdgeInsets.symmetric(vertical: 2, horizontal: 12),
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+            decoration: BoxDecoration(
+              color: isMe ? AppColors.primary : AppColors.surfaceDark,
+              borderRadius: BorderRadius.circular(16).copyWith(
+                bottomLeft: Radius.circular(isMe ? 16 : 4),  // Chat tail effect
+                bottomRight: Radius.circular(isMe ? 4 : 16), // Chat tail effect
+              ),
+            ),
+            child: Text(
+              message.text,
+              style: const TextStyle(
+                color: Colors.white,
+              ),
+            ),
+          ),
+          
+          // 2. THE TINY TIMESTAMP ACCENT CAPTION
+          if (formattedTime.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.only(
+                left: isMe ? 0 : 16, 
+                right: isMe ? 16 : 0, 
+                bottom: 6,
+              ),
+              child: Text(
+                formattedTime,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Colors.grey[500],
+                  fontWeight: FontWeight.w400,
+                ),
+              ),
+            ),
+        ],
+      ),
+    ),
+  );
+},
                 );
               },
             ),

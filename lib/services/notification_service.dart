@@ -33,4 +33,16 @@ class NotificationService {
       debugPrint("FIRESTORE CRITICAL ERROR WRITING NOTIFICATION: $e");
     }
   }
+static Future<void> deleteNotification(String docId) async {
+  try {
+    await FirebaseFirestore.instance
+        .collection('notifications')
+        .doc(docId)
+        .delete();
+    print("🗑️ Notification doc $docId purged from Firestore successfully.");
+  } catch (e) {
+    print("❌ Failed to delete notification: $e");
+  }
+}
+
 }

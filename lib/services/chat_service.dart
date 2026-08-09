@@ -1,10 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:smart_commute/models/message_model.dart';
 
 class ChatService {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
+  final FirebaseAuth _auth = FirebaseAuth.instance;
 
   /// HELPER FUNCTION: Generates a unique, permanent document name for two users
-  /// by sorting their UIDs alphabetically. This guarantees UserA_UserB and 
+  /// by sorting their UIDs alphabetically. This guarantees UserA_UserB and
   /// UserB_UserA always target the exact same room file path.
   String getChatRoomId(String uidA, String uidB) {
     return uidA.compareTo(uidB) < 0 ? '${uidA}_$uidB' : '${uidB}_$uidA';
@@ -19,7 +22,6 @@ class ChatService {
         .snapshots();
   }
 
-  // 2. UPDATED: Streams message bubbles inside a permanent conversation room based on participant UIDs
   Stream<QuerySnapshot> getMessagesStream(String driverId, String passengerId) {
     final String permanentChatId = getChatRoomId(driverId, passengerId);
     return _db
@@ -30,7 +32,7 @@ class ChatService {
         .snapshots();
   }
 
-  // 3. UPDATED: Atomically handles delivery using a permanent combined user ID
+  
   Future<void> sendChatMessage({
     required String bookingId,
     required String senderId,
@@ -42,14 +44,13 @@ class ChatService {
   }) async {
     if (text.trim().isEmpty) return;
 
-    // CHANGED: Instead of bookingId, force the path to be the unified user-pair string hash
     final String permanentChatId = getChatRoomId(driverId, passengerId);
-    final chatRef = _db.collection('chats').doc(permanentChatId); 
+    final chatRef = _db.collection('chats').doc(permanentChatId);
     final batch = _db.batch();
 
-    // Re-initialize parent metadata keys safely
     batch.set(chatRef, {
-      'bookingId': bookingId, // CHANGED: Move the bookingId context here to track the active trip!
+      'bookingId':
+          bookingId,
       'driverId': driverId,
       'passengerId': passengerId,
       'participantIds': [driverId, passengerId],
@@ -59,8 +60,8 @@ class ChatService {
       'lastMessageTime': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
 
-    // Append new text entry document into the inner subcollection array path
-    final msgRef = chatRef.collection('messages').doc(); 
+  
+    final msgRef = chatRef.collection('messages').doc();
     batch.set(msgRef, {
       'senderId': senderId,
       'text': text.trim(),
@@ -68,5 +69,60 @@ class ChatService {
     });
 
     await batch.commit();
+  }
+
+  Future<void> deleteMessage({
+    required String driverId,
+    required String passengerId,
+    required MessageModel message,
+  }) async {
+    try {
+      final String currentUserId = _auth.currentUser?.uid ?? '';
+
+      if (currentUserId != message.senderId) {
+        print("🚫 Unauthorized! You can only delete your own messages.");
+        return;
+      }
+
+      final String permanentChatId = getChatRoomId(driverId, passengerId);
+
+      await _db
+          .collection('chats')
+          .doc(permanentChatId)
+          .collection('messages')
+          .doc(message.messageId)
+          .delete();
+
+      print("🗑️ Message successfully deleted.");
+    } catch (e) {
+      print("❌ Error deleting message: $e");
+    }
+  }
+
+  Future<void> deleteChatRoom({
+    required String driverId,
+    required String passengerId,
+  }) async {
+    try {
+      final String permanentChatId = getChatRoomId(driverId, passengerId);
+
+      var messagesCollection = _db
+          .collection('chats')
+          .doc(permanentChatId)
+          .collection('messages');
+
+      var messagesSnapshot = await messagesCollection.get();
+
+      WriteBatch batch = _db.batch();
+      for (var doc in messagesSnapshot.docs) {
+        batch.delete(doc.reference);
+      }
+      await batch.commit();
+
+      await _db.collection('chats').doc(permanentChatId).delete();
+      print("🗑️ Master chatroom wiped cleanly under Choice A requirements.");
+    } catch (e) {
+      print("❌ Critical tracking failure while purging room files: $e");
+    }
   }
 }
